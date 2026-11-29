@@ -62,7 +62,10 @@ object ExtractorAudioProbe {
         false
     }
 
-    private fun read(extractor: Extractor, channel: FileChannel, length: Long): Result {
+    private fun read(extractor: Extractor, channel: FileChannel, length: Long): Result =
+        if (extractor is Mp4Extractor) Mp4AudioInfo.read(FileChannelSource(channel)) else readWithExtractor(extractor, channel, length)
+
+    private fun readWithExtractor(extractor: Extractor, channel: FileChannel, length: Long): Result {
         val output = ProbeOutput()
         val counter = ByteCounter()
         val positionHolder = PositionHolder()
