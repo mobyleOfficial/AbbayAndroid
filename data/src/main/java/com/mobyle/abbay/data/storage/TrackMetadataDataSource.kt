@@ -26,10 +26,19 @@ class TrackMetadataDataSource @Inject constructor(@ApplicationContext private va
         }
     }
 
-    private fun readWithExtractors(documentUri: String): DataResult<ExtractorAudioProbe.Result?> = guardedIo {
-        context.contentResolver.openFileDescriptor(Uri.parse(documentUri), "r")?.use { descriptor ->
-            FileInputStream(descriptor.fileDescriptor).use { stream -> ExtractorAudioProbe.probe(stream.channel) }
+    /**
+     * An extractor can allocate tables sized by the file's sample count; one oversized file must
+     * fall back to the platform result instead of crashing every library scan that reaches it.
+     */
+    @Suppress("SwallowedException")
+    private fun readWithExtractors(documentUri: String): DataResult<ExtractorAudioProbe.Result?> = try {
+        guardedIo {
+            context.contentResolver.openFileDescriptor(Uri.parse(documentUri), "r")?.use { descriptor ->
+                FileInputStream(descriptor.fileDescriptor).use { stream -> ExtractorAudioProbe.probe(stream.channel) }
+            }
         }
+    } catch (outOfMemory: OutOfMemoryError) {
+        DataResult.Failure(DataError.UNREADABLE)
     }
 
     private fun TrackMetadata?.mergedWith(probe: ExtractorAudioProbe.Result) = TrackMetadata(
