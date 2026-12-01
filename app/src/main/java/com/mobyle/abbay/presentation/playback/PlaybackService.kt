@@ -526,9 +526,18 @@ class PlaybackService : MediaLibraryService() {
     private fun startQueuedBook(book: Book) {
         val (items, trackIndex) = BookMediaItems.of(book)
         if (items.isEmpty()) return
+        applySpeedOf(book)
         exoPlayer.setMediaItems(items, trackIndex, book.progress)
         exoPlayer.prepare()
         exoPlayer.play()
+    }
+
+    /**
+     * Books started without the app's screen (car, voice, resumption, queue) must still play at their saved speed;
+     * set it before the book's items replace the old ones so the next save doesn't store the previous speed for it.
+     */
+    private fun applySpeedOf(book: Book) {
+        exoPlayer.playbackParameters = exoPlayer.playbackParameters.withSpeed(book.speed)
     }
 
     private fun publishSessionExtras() {
@@ -700,6 +709,7 @@ class PlaybackService : MediaLibraryService() {
                     result.setException(IllegalStateException("No book to resume"))
                 } else {
                     val (items, trackIndex) = BookMediaItems.of(book)
+                    applySpeedOf(book)
                     result.set(MediaSession.MediaItemsWithStartPosition(items, trackIndex, book.progress))
                 }
             }
@@ -756,7 +766,11 @@ class PlaybackService : MediaLibraryService() {
             if (requested == null || requested.localConfiguration != null) {
                 return super.onSetMediaItems(mediaSession, controller, mediaItems, startIndex, startPositionMs)
             }
-            return serviceScope.future { autoLibrary.resolve(requested) ?: error("Nothing to play for ${requested.mediaId}") }
+            return serviceScope.future {
+                val resolved = autoLibrary.resolve(requested) ?: error("Nothing to play for ${requested.mediaId}")
+                applySpeedOf(resolved.book)
+                resolved.items
+            }
         }
     }
 
