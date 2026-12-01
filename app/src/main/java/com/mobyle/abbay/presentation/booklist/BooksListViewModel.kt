@@ -41,6 +41,7 @@ import com.usecase.RefreshLibrary
 import com.usecase.RefreshLibraryOnStart
 import com.usecase.RepairLibriVoxBook
 import com.usecase.RequestFullScan
+import com.usecase.SaveBookSpeed
 import com.usecase.SaveListeningState
 import com.usecase.SetBookState
 import com.usecase.SortAndFilterBooks
@@ -73,6 +74,7 @@ import javax.inject.Inject
 class BooksListViewModel @Inject constructor(
     private val playerController: PlayerController,
     private val saveListeningState: SaveListeningState,
+    private val saveBookSpeed: SaveBookSpeed,
     private val updateAppSettings: UpdateAppSettings,
     private val addLibraryRoot: AddLibraryRoot,
     private val addSingleFileBook: AddSingleFileBook,
@@ -405,6 +407,7 @@ class BooksListViewModel @Inject constructor(
 
     fun syncPositionFromPlayer() {
         val book = selectedBook.value ?: return
+        if (!isLoadedInPlayer(book)) return
         val trackIndex = if (book is MultipleBooks) playerController.currentTrackIndex() else null
         setCurrentProgress(id = book.id, progress = playerController.currentPositionMs(), currentPosition = trackIndex)
     }
@@ -427,12 +430,22 @@ class BooksListViewModel @Inject constructor(
         selectBook(updatedBook, currentPosition)
     }
 
+    /**
+     * Saves where the player is in the selected book. The position comes from the player itself, never from the
+     * selected book's copy, which lags behind it; a book the player doesn't hold only gets its speed saved.
+     */
     fun persistProgress() {
         val book = _selectedBook.value ?: return
-        viewModelScope.launch {
-            saveListeningState(book.id, book.getBookPosition() ?: 0, book.progress, book.speed)
+        if (!isLoadedInPlayer(book)) {
+            viewModelScope.launch { saveBookSpeed(book.id, book.speed) }
+            return
         }
+        val trackIndex = playerController.currentTrackIndex()
+        val positionMs = playerController.currentPositionMs()
+        viewModelScope.launch { saveListeningState(book.id, trackIndex, positionMs, book.speed) }
     }
+
+    private fun isLoadedInPlayer(book: Book): Boolean = playerController.state.value.let { it.bookId == book.id && it.trackCount > 0 }
 
     fun selectBook(book: Book?, position: Int?) {
         _selectedBook.value = when (book) {

@@ -261,6 +261,15 @@ class LibraryRepositoryImpl @Inject constructor(
         sidecarSync.onPositionSaved(id, isPause = pausedAt != null)
     }
 
+    override suspend fun saveSpeed(bookId: String, speed: Float) = withContext(ioDispatcher) {
+        val id = bookId.toLongOrNull() ?: return@withContext
+        listeningStateMutex.withLock {
+            val current = dao.getListeningState(id) ?: effectDefaults.newListeningState(id)
+            dao.upsertListeningState(current.copy(speed = speed, updatedAt = System.currentTimeMillis()))
+        }
+        sidecarSync.onBookChanged(id)
+    }
+
     override suspend fun setBookState(bookId: String, state: BookState) = withContext(ioDispatcher) {
         val id = bookId.toLongOrNull() ?: return@withContext
         val current = dao.getListeningState(id) ?: ListeningStateEntity(bookId = id)

@@ -168,6 +168,10 @@ class BooksListViewModelLibraryTest {
 
         assertEquals(inProgressBook.id, viewModel.selectedBook.value?.id)
 
+        factory.playerController.mutableState.value =
+            factory.playerController.mutableState.value.copy(bookId = inProgressBook.id, trackCount = 2)
+        factory.playerController.trackIndex = 1
+        factory.playerController.positionMs = 120_000L
         viewModel.persistProgress()
 
         assertTrue(factory.libraryRepository.calls.contains("saveListeningState(201, 1, 120000, 1.5)"))
