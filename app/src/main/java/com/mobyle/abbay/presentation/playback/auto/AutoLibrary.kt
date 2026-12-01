@@ -55,7 +55,7 @@ class AutoLibrary(
         BookSearch.search(observeBooks().first().filterNot { it.hasError }, query).map { bookItem(it, browserPackage) }
 
     @Suppress("ReturnCount")
-    suspend fun resolve(requested: MediaItem): MediaSession.MediaItemsWithStartPosition? {
+    suspend fun resolve(requested: MediaItem): Resolved? {
         val books = observeBooks().first().filterNot { it.hasError }
         val query = requested.requestMetadata.searchQuery
         val mediaId = requested.mediaId
@@ -69,10 +69,13 @@ class AutoLibrary(
             mediaId.startsWith(CHAPTER_PREFIX) -> book.chapters.getOrNull(mediaId.substringAfterLast('/').toIntOrNull() ?: -1)?.startMs
             mediaId.startsWith(BOOKMARK_PREFIX) -> mediaId.substringAfterLast('/').toLongOrNull()
             else -> null
-        } ?: return MediaSession.MediaItemsWithStartPosition(items, savedTrack, book.progress)
+        } ?: return Resolved(book, MediaSession.MediaItemsWithStartPosition(items, savedTrack, book.progress))
         val position = BookNavigator(trackDurationsOf(book)).positionAt(target)
-        return MediaSession.MediaItemsWithStartPosition(items, position.trackIndex, position.positionMs)
+        return Resolved(book, MediaSession.MediaItemsWithStartPosition(items, position.trackIndex, position.positionMs))
     }
+
+    /** The book a car request picked, with where to start it; the book also carries the speed to play it at. */
+    class Resolved(val book: Book, val items: MediaSession.MediaItemsWithStartPosition)
 
     private fun bookItem(book: Book, browserPackage: String): MediaItem = MediaItem.Builder()
         .setMediaId(BOOK_PREFIX + book.id)
