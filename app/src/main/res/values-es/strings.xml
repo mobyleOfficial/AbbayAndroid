@@ -791,4 +791,7 @@
     <string name="settings_info_cast_processed_audio">Cuando envías el libro a una tele o altavoz, tus efectos de audio (silencios acortados, voz más fuerte, ecualizador) van con él.</string>
     <string name="settings_info_keep_screen_on">Mientras el móvil está cargando y Abbay está abierta, la pantalla no se apaga sola.</string>
     <string name="settings_info_progress_labels">Elige qué aparece bajo la barra del libro: cuánto falta, o cuánto dura el libro entero.</string>
+    <string name="forced_update_title">Actualización necesaria</string>
+    <string name="forced_update_body">Esta versión de Abbay ya no es compatible. Actualiza para seguir escuchando.</string>
+    <string name="forced_update_action">Actualizar</string>
 </resources>
