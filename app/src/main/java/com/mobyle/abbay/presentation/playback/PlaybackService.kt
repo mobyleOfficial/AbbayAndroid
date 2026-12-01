@@ -620,6 +620,9 @@ class PlaybackService : MediaLibraryService() {
             savePosition()
         }
 
+        // Periodic saves only run while playing, so a speed change while paused would otherwise go unsaved.
+        override fun onPlaybackParametersChanged(playbackParameters: PlaybackParameters) = savePosition()
+
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
             PlaybackLog.add(
                 "Track ${exoPlayer.currentMediaItemIndex + 1}/${exoPlayer.mediaItemCount} (reason $reason):",

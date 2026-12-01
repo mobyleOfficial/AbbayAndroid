@@ -142,6 +142,7 @@ class BooksListViewModelPlayerTest {
     fun `progress refresh copies the player position into the selected book while playing`() {
         val viewModel = factory.booksListViewModel()
         viewModel.selectBook(singleFileBook, null)
+        player.mutableState.value = player.mutableState.value.copy(bookId = singleFileBook.id, trackCount = 1)
         player.positionMs = 61_000L
 
         viewModel.refreshCurrentProgress()
@@ -205,6 +206,42 @@ class BooksListViewModelPlayerTest {
         assertEquals(listOf("openBook(201, progress=120000, playWhenReady=true)", "seekToBookPosition(754000)"), player.commands)
         assertFalse(viewModel.uiState.value.toString().contains("hasError=true"))
         assertEquals(emptyList<String>(), factory.libraryRepository.calls)
+    }
+
+    @Test
+    fun `changing speed while paused saves where the player is, not the position the book was opened at`() {
+        val viewModel = factory.booksListViewModel()
+        viewModel.startBook(singleFileBook)
+        player.mutableState.value = player.mutableState.value.copy(bookId = singleFileBook.id, trackCount = 1)
+        player.positionMs = 2_400_000L
+        factory.libraryRepository.calls.clear()
+
+        viewModel.updateBookSpeed(singleFileBook.id, speed = 1.25f, currentPosition = null)
+
+        assertEquals(listOf("saveListeningState(101, 0, 2400000, 1.25)"), factory.libraryRepository.calls)
+    }
+
+    @Test
+    fun `changing speed of a book the player doesn't hold saves only the speed`() {
+        val viewModel = factory.booksListViewModel()
+        viewModel.selectBook(singleFileBook, null)
+        factory.libraryRepository.calls.clear()
+
+        viewModel.updateBookSpeed(singleFileBook.id, speed = 1.25f, currentPosition = null)
+
+        assertEquals(listOf("saveSpeed(101, 1.25)"), factory.libraryRepository.calls)
+    }
+
+    @Test
+    fun `seeking while the player holds no book neither shows nor saves position zero`() {
+        val viewModel = factory.booksListViewModel()
+        viewModel.selectBook(singleFileBook, null)
+        factory.libraryRepository.calls.clear()
+
+        viewModel.seekBy(-30_000L)
+
+        assertEquals(singleFileBook.progress, viewModel.selectedBook.value?.progress)
+        assertFalse(factory.libraryRepository.calls.any { it.startsWith("saveListeningState") })
     }
 
     @Test

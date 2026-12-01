@@ -30,6 +30,7 @@ import com.usecase.RemoveLibraryRoot
 import com.usecase.RepairLibriVoxBook
 import com.usecase.ReplaceLibraryRoots
 import com.usecase.RequestFullScan
+import com.usecase.SaveBookSpeed
 import com.usecase.SaveListeningState
 import com.usecase.SetAppLanguage
 import com.usecase.SetBookState
@@ -55,6 +56,7 @@ class ViewModelFactory(
     fun booksListViewModel() = BooksListViewModel(
         playerController = playerController,
         saveListeningState = SaveListeningState(libraryRepository),
+        saveBookSpeed = SaveBookSpeed(libraryRepository),
         updateAppSettings = UpdateAppSettings(settingsRepository),
         addLibraryRoot = AddLibraryRoot(libraryRepository),
         addSingleFileBook = AddSingleFileBook(libraryRepository),
