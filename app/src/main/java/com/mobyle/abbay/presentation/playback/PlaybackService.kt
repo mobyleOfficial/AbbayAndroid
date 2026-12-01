@@ -45,6 +45,7 @@ import com.mobyle.abbay.presentation.playback.media.AudiobookNotificationProvide
 import com.mobyle.abbay.presentation.playback.media.AudiobookPlayer
 import com.mobyle.abbay.presentation.playback.media.BookMediaItems
 import com.mobyle.abbay.presentation.playback.media.Media3PlaylistPlayer
+import com.mobyle.abbay.presentation.playback.media.PendingForegroundStart
 import com.mobyle.abbay.presentation.playback.policy.InterruptionPolicy
 import com.mobyle.abbay.presentation.playback.policy.MediaButtonRouter
 import com.mobyle.abbay.presentation.playback.policy.PauseTimeout
@@ -124,6 +125,7 @@ class PlaybackService : MediaLibraryService() {
     private var periodicSaveJob: Job? = null
     private val failedTrackIndices = mutableSetOf<Int>()
     private val pauseTimeout = PauseTimeout(serviceScope, { settings.autoStopAfterPauseMinutes }, ::stopAfterLongPause)
+    private val pendingForegroundStart = PendingForegroundStart(this, serviceScope) { exoPlayer.mediaItemCount > 0 }
 
     @Inject
     lateinit var saveListeningState: SaveListeningState
@@ -344,10 +346,12 @@ class PlaybackService : MediaLibraryService() {
         when (intent?.action) {
             PlaybackIntents.ACTION_ADD_BOOKMARK -> listeningFeatures.handleCommand(PlaybackCommands.ADD_BOOKMARK, Bundle.EMPTY)
             PlaybackIntents.ACTION_TOGGLE_SLEEP_TIMER -> listeningFeatures.handleCommand(PlaybackCommands.SLEEP_TIMER_TOGGLE, Bundle.EMPTY)
-            Intent.ACTION_MEDIA_BUTTON -> if (intent.getBooleanExtra(PlaybackIntents.EXTRA_FROM_WIDGET, false) &&
-                exoPlayer.mediaItemCount == 0
-            ) {
-                intent.putExtra(Intent.EXTRA_KEY_EVENT, KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PLAY))
+            Intent.ACTION_MEDIA_BUTTON -> if (exoPlayer.mediaItemCount == 0) {
+                // Started with startForegroundService, but Media3 only goes into the foreground if the last book resumes.
+                pendingForegroundStart.begin()
+                if (intent.getBooleanExtra(PlaybackIntents.EXTRA_FROM_WIDGET, false)) {
+                    intent.putExtra(Intent.EXTRA_KEY_EVENT, KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PLAY))
+                }
             }
         }
         return super.onStartCommand(intent, flags, startId)
@@ -693,10 +697,11 @@ class PlaybackService : MediaLibraryService() {
             val result = SettableFuture.create<MediaSession.MediaItemsWithStartPosition>()
             serviceScope.launch {
                 val book = getLastBook()
-                if (book == null) {
+                val (items, trackIndex) = book?.let(BookMediaItems::of) ?: (emptyList<MediaItem>() to 0)
+                if (book == null || items.isEmpty()) {
+                    pendingForegroundStart.abandon()
                     result.setException(IllegalStateException("No book to resume"))
                 } else {
-                    val (items, trackIndex) = BookMediaItems.of(book)
                     result.set(MediaSession.MediaItemsWithStartPosition(items, trackIndex, book.progress))
                 }
             }
