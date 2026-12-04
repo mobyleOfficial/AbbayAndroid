@@ -41,11 +41,14 @@ import com.mobyle.abbay.R
 import com.mobyle.abbay.infra.common.ChargingScreenKeeper
 import com.mobyle.abbay.infra.language.AppLanguageStore
 import com.mobyle.abbay.infra.navigation.AbbayNavHost
+import com.mobyle.abbay.infra.update.ForcedUpdate
+import com.mobyle.abbay.infra.update.RequiredUpdateCheck
 import com.mobyle.abbay.presentation.booklist.BooksListViewModel
 import com.mobyle.abbay.presentation.common.theme.LocalStatusBarColor
 import com.mobyle.abbay.presentation.common.theme.MyApplicationTheme
 import com.mobyle.abbay.presentation.common.theme.StatusBarColor
 import com.mobyle.abbay.presentation.common.theme.statusBarBackground
+import com.mobyle.abbay.presentation.update.ForcedUpdateDialog
 import com.mobyle.abbay.presentation.walkthrough.WalkthroughOverlay
 import com.model.DataResult
 import com.player.PlayerController
@@ -70,6 +73,11 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var applySharedCover: ApplySharedCover
 
+    @Inject
+    lateinit var requiredUpdateCheck: RequiredUpdateCheck
+
+    private val forcedUpdate by lazy { ForcedUpdate(this, requiredUpdateCheck) }
+
     private val booksViewModel: BooksListViewModel by viewModels()
 
     private var isPlayerReady = false
@@ -90,6 +98,7 @@ class MainActivity : ComponentActivity() {
 
         super.onCreate(savedInstanceState)
 
+        forcedUpdate.check()
         lifecycle.addObserver(chargingScreenKeeper)
         observeAppSettings().onEach {
             settings = it
@@ -108,6 +117,7 @@ class MainActivity : ComponentActivity() {
         val playerState = playerController.state.collectAsState()
         val appSettings = remember { observeAppSettings() }.collectAsState(initial = settings)
         val isWalkthroughDecided = booksViewModel.isWalkthroughDecided.collectAsState()
+        val isUpdateRequired = forcedUpdate.isRequired.collectAsState()
 
         LaunchedEffect(playerState.value.isConnected) {
             isPlayerReady = playerState.value.isConnected
@@ -145,6 +155,7 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                     }
+                    if (isUpdateRequired.value) ForcedUpdateDialog(onUpdate = forcedUpdate::update)
                 }
             }
         }
