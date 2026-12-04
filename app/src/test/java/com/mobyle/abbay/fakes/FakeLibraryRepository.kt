@@ -86,6 +86,10 @@ class FakeLibraryRepository(initialBooks: List<Book> = emptyList()) : LibraryRep
         calls += "saveListeningState($bookId, $trackIndex, $positionInTrackMs, $speed)"
     }
 
+    override suspend fun saveSpeed(bookId: String, speed: Float) {
+        calls += "saveSpeed($bookId, $speed)"
+    }
+
     override suspend fun setBookState(bookId: String, state: BookState) {
         calls += "setBookState($bookId, $state)"
     }

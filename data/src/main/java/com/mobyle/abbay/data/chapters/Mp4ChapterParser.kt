@@ -1,53 +1,20 @@
 package com.mobyle.abbay.data.chapters
 
+import com.mobyle.abbay.data.chapters.Mp4Boxes.Box
+
 @Suppress("CyclomaticComplexMethod", "NestedBlockDepth", "TooManyFunctions")
 object Mp4ChapterParser {
-    private const val BOX_HEADER = 8
     private const val NERO_UNITS_PER_MS = 10_000L
-    private const val MAX_LEAF_BOX = 4 * 1024 * 1024
-
-    private data class Box(val type: String, val start: Long, val headerSize: Int, val size: Long) {
-        val contentStart get() = start + headerSize
-        val end get() = start + size
-    }
 
     fun parse(source: ByteSource): List<ParsedChapter> {
-        val moov = children(source, 0, source.size).firstOrNull { it.type == "moov" } ?: return emptyList()
-        val tracks = children(source, moov.contentStart, moov.end).filter { it.type == "trak" }
+        val moov = Mp4Boxes.topLevel(source).firstOrNull { it.type == "moov" } ?: return emptyList()
+        val tracks = Mp4Boxes.children(source, moov).filter { it.type == "trak" }
         return quickTimeChapters(source, tracks).ifEmpty { neroChapters(source, moov) }
     }
 
-    private fun children(source: ByteSource, from: Long, until: Long): List<Box> {
-        val boxes = mutableListOf<Box>()
-        var position = from
-        while (position + BOX_HEADER <= until) {
-            val header = source.read(position, 16)
-            if (header.size < BOX_HEADER) break
-            var size = Bytes.u32(header, 0)
-            var headerSize = BOX_HEADER
-            if (size == 1L && header.size >= 16) {
-                size = Bytes.u64(header, 8)
-                headerSize = 16
-            } else if (size == 0L) {
-                size = until - position
-            }
-            if (size < headerSize || position + size > until) break
-            boxes += Box(Bytes.ascii(header, 4, 4), position, headerSize, size)
-            position += size
-        }
-        return boxes
-    }
+    private fun child(source: ByteSource, parent: Box, vararg path: String): Box? = Mp4Boxes.child(source, parent, *path)
 
-    private fun child(source: ByteSource, parent: Box, vararg path: String): Box? {
-        var current: Box = parent
-        path.forEach { type ->
-            current = children(source, current.contentStart, current.end).firstOrNull { it.type == type } ?: return null
-        }
-        return current
-    }
-
-    private fun content(source: ByteSource, box: Box): ByteArray =
-        if (box.size - box.headerSize > MAX_LEAF_BOX) ByteArray(0) else source.read(box.contentStart, (box.size - box.headerSize).toInt())
+    private fun content(source: ByteSource, box: Box): ByteArray = Mp4Boxes.content(source, box)
 
     private fun neroChapters(source: ByteSource, moov: Box): List<ParsedChapter> {
         val chpl = child(source, moov, "udta", "chpl") ?: return emptyList()

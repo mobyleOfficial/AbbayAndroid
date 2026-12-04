@@ -48,6 +48,9 @@ interface LibraryRepository {
 
     suspend fun saveListeningState(bookId: String, trackIndex: Int, positionInTrackMs: Long, speed: Float, pausedAt: Long? = null)
 
+    /** Saves only [speed], leaving the saved position as it is. */
+    suspend fun saveSpeed(bookId: String, speed: Float)
+
     suspend fun setBookState(bookId: String, state: BookState)
 
     fun observeBookDetails(bookId: String): Flow<BookDetails?>
