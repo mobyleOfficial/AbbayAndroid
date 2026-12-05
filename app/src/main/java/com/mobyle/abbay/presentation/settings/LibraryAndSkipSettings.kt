@@ -113,6 +113,13 @@ internal fun SkipAndSpeedSettings(settings: AppSettings, change: ((AppSettings) 
             optionLabel = { stringResource(it.labelResource()) },
             onSelect = { buttons -> change { it.copy(skipButtonsInNotification = buttons) } },
         )
+        SwitchSetting(
+            R.string.settings_notification_seek_bar,
+            settings.notificationSeekBar,
+            info = R.string.settings_info_notification_seek_bar,
+        ) { enabled ->
+            change { it.copy(notificationSeekBar = enabled) }
+        }
     }
 }
 

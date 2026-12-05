@@ -66,6 +66,7 @@ data class AppSettings(
     val skipButtonsInNotification: NotificationSkipButtons = NotificationSkipButtons.TIME_SKIP,
     val defaultNoiseReduction: NoiseReductionLevel = NoiseReductionLevel.OFF,
     val coverOnLockScreen: Boolean = true,
+    val notificationSeekBar: Boolean = false,
     val keepScreenOnWhileCharging: Boolean = false,
     val progressLabels: ProgressLabels = ProgressLabels.ELAPSED_AND_REMAINING,
     val hiddenQuickActions: Set<QuickAction> = emptySet(),

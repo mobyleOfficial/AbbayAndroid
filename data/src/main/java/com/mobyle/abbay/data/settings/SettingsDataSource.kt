@@ -220,6 +220,7 @@ class SettingsDataSource @Inject constructor(private val dataStore: DataStore<Pr
         preferences[SettingsKeys.skipButtonsInNotification] = updated.skipButtonsInNotification.name
         preferences[SettingsKeys.defaultNoiseReduction] = updated.defaultNoiseReduction.name
         preferences[SettingsKeys.coverOnLockScreen] = updated.coverOnLockScreen
+        preferences[SettingsKeys.notificationSeekBar] = updated.notificationSeekBar
         preferences[SettingsKeys.keepScreenOnWhileCharging] = updated.keepScreenOnWhileCharging
         preferences[SettingsKeys.progressLabels] = updated.progressLabels.name
         preferences[SettingsKeys.hiddenQuickActions] = updated.hiddenQuickActions.mapTo(mutableSetOf()) { it.name }
@@ -236,6 +237,7 @@ class SettingsDataSource @Inject constructor(private val dataStore: DataStore<Pr
         skipButtonsInNotification = enumOrDefault(preferences[SettingsKeys.skipButtonsInNotification], skipButtonsInNotification),
         defaultNoiseReduction = enumOrDefault(preferences[SettingsKeys.defaultNoiseReduction], defaultNoiseReduction),
         coverOnLockScreen = preferences.valueOr(SettingsKeys.coverOnLockScreen, coverOnLockScreen),
+        notificationSeekBar = preferences.valueOr(SettingsKeys.notificationSeekBar, notificationSeekBar),
         keepScreenOnWhileCharging = preferences.valueOr(SettingsKeys.keepScreenOnWhileCharging, keepScreenOnWhileCharging),
         progressLabels = enumOrDefault(preferences[SettingsKeys.progressLabels], progressLabels),
         hiddenQuickActions = preferences[SettingsKeys.hiddenQuickActions].orEmpty()

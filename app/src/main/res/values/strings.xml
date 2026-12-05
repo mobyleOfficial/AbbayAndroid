@@ -501,6 +501,7 @@
     <string name="settings_auto_stop">Stop after a pause of</string>
     <string name="settings_never">Never</string>
     <string name="settings_notification_buttons">Notification side buttons</string>
+    <string name="settings_notification_seek_bar">Change position from the notification bar</string>
     <string name="notification_buttons_time">Skip back and forward</string>
     <string name="notification_buttons_chapters">Previous and next chapter</string>
     <string name="settings_default_noise_reduction">Noise reduction in new books</string>
@@ -773,6 +774,7 @@
     <string name="settings_info_large_back">How many minutes the big back button jumps. Handy when you dozed off and missed a part.</string>
     <string name="settings_info_auto_stop">If the book stays paused this long, Abbay closes the player and leaves the notification. The spot where you stopped is saved.</string>
     <string name="settings_info_notification_buttons">The buttons next to play in the notification and on the lock screen. They can jump a few seconds or change chapter.</string>
+    <string name="settings_info_notification_seek_bar">Lets you tap or drag the progress bar in the notification and on the lock screen to jump to another point. When off, the bar only shows progress, so a stray touch cannot move you in the book.</string>
     <string name="settings_info_continue_with_queue">When a book ends, the next book in your queue starts playing on its own.</string>
     <string name="settings_info_statistics">Abbay writes down how long you listen, to show it in your statistics. These notes stay only on your phone.</string>
     <string name="settings_info_silence_trim">Cuts out the little silences between words, so the book ends sooner without the voice sounding fast. It applies to books you haven\'t opened yet; each book can change it in the player\'s audio effects.</string>

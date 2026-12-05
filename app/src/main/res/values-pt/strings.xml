@@ -502,6 +502,7 @@
     <string name="settings_auto_stop">Parar após uma pausa de</string>
     <string name="settings_never">Nunca</string>
     <string name="settings_notification_buttons">Botões laterais da notificação</string>
+    <string name="settings_notification_seek_bar">Mudar a posição pela barra da notificação</string>
     <string name="notification_buttons_time">Retroceder e avançar</string>
     <string name="notification_buttons_chapters">Capítulo anterior e próximo</string>
     <string name="settings_default_noise_reduction">Redução de ruído em livros novos</string>
@@ -769,6 +770,7 @@
     <string name="settings_info_large_back">Quantos minutos o botão grande de voltar pula. Bom para quando você cochilou e perdeu um pedaço.</string>
     <string name="settings_info_auto_stop">Se o livro ficar pausado por esse tempo, o Abbay fecha o player e sai da notificação. O lugar onde você parou fica salvo.</string>
     <string name="settings_info_notification_buttons">Os botões ao lado do play na notificação e na tela de bloqueio. Eles podem pular alguns segundos ou mudar de capítulo.</string>
+    <string name="settings_info_notification_seek_bar">Deixa tocar ou arrastar a barra de progresso da notificação e da tela de bloqueio para ir a outro ponto. Desligado, a barra só mostra o progresso, então um toque sem querer não muda sua posição no livro.</string>
     <string name="settings_info_continue_with_queue">Quando um livro acaba, o próximo livro da sua fila começa a tocar sozinho.</string>
     <string name="settings_info_statistics">O Abbay anota quanto tempo você ouve, para mostrar nas suas estatísticas. Essas anotações ficam só no seu celular.</string>
     <string name="settings_info_silence_trim">Corta os pedacinhos de silêncio entre as falas, então o livro acaba mais rápido sem a voz ficar acelerada. Vale para livros que você ainda não abriu; em cada livro dá para mudar nos efeitos de áudio do player.</string>
