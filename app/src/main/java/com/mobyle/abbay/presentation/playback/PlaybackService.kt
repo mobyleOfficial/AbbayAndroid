@@ -20,6 +20,7 @@ import androidx.media3.session.LibraryResult
 import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
 import androidx.media3.session.SessionCommand
+import androidx.media3.session.SessionCommands
 import androidx.media3.session.SessionError
 import androidx.media3.session.SessionResult
 import com.effects.NoiseReductionLevel
@@ -274,12 +275,32 @@ class PlaybackService : MediaLibraryService() {
                 newSettings.skipButtonsInNotification != settings.skipButtonsInNotification ||
                 newSettings.language != settings.language
             val coverChanged = newSettings.coverOnLockScreen != settings.coverOnLockScreen
+            val seekBarChanged = newSettings.notificationSeekBar != settings.notificationSeekBar
             settings = newSettings
             if (::interruptions.isInitialized) interruptions.applySettings()
             if (::motionGestures.isInitialized) motionGestures.update()
             if (skipsChanged) mediaSession?.setCustomLayout(notificationButtons())
             if (coverChanged && ::localSessionPlayer.isInitialized) localSessionPlayer.republishMetadata()
+            if (seekBarChanged) applyNotificationSeekBar()
         }.launchIn(serviceScope)
+    }
+
+    /** The notification controller's commands drive the system notification and lock screen, so the bar is locked there only. */
+    private fun applyNotificationSeekBar() {
+        val session = mediaSession ?: return
+        session.connectedControllers.filter(session::isMediaNotificationController).forEach { controller ->
+            session.setAvailableCommands(controller, sessionCommands(), playerCommandsFor(session, controller))
+        }
+    }
+
+    private fun sessionCommands(): SessionCommands = MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon()
+        .apply { PlaybackCommands.ALL.forEach { add(SessionCommand(it, Bundle.EMPTY)) } }
+        .build()
+
+    private fun playerCommandsFor(session: MediaSession, controller: MediaSession.ControllerInfo): Player.Commands {
+        val defaults = MediaSession.ConnectionResult.DEFAULT_PLAYER_COMMANDS
+        if (settings.notificationSeekBar || !session.isMediaNotificationController(controller)) return defaults
+        return defaults.buildUpon().remove(Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM).build()
     }
 
     private fun notificationButtons(): ImmutableList<CommandButton> = ImmutableList.copyOf(
@@ -659,11 +680,9 @@ class PlaybackService : MediaLibraryService() {
 
         override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult {
             val isCarController = carControls.onConnected(session, controller)
-            val sessionCommands = MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon()
-                .apply { PlaybackCommands.ALL.forEach { add(SessionCommand(it, Bundle.EMPTY)) } }
-                .build()
             return MediaSession.ConnectionResult.AcceptedResultBuilder(session)
-                .setAvailableSessionCommands(sessionCommands)
+                .setAvailableSessionCommands(sessionCommands())
+                .setAvailablePlayerCommands(playerCommandsFor(session, controller))
                 .setCustomLayout(if (isCarController) carControls.buttons() else notificationButtons())
                 .setSessionExtras(
                     SleepTimerBundle.of(listeningFeatures.sleepTimerState).also { UpNextBundle.putInto(it, queueContinuation.upNext) },

@@ -66,6 +66,7 @@ class SettingsDataSourceTest {
             skipButtonsInNotification = NotificationSkipButtons.PREVIOUS_AND_NEXT_CHAPTER,
             defaultNoiseReduction = NoiseReductionLevel.MEDIUM,
             coverOnLockScreen = false,
+            notificationSeekBar = true,
             keepScreenOnWhileCharging = true,
             progressLabels = ProgressLabels.ELAPSED_AND_TOTAL,
             hiddenQuickActions = setOf(QuickAction.REPEAT, QuickAction.SKIP_INTRO_OUTRO),

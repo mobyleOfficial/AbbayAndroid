@@ -500,6 +500,7 @@
     <string name="settings_auto_stop">Detener tras una pausa de</string>
     <string name="settings_never">Nunca</string>
     <string name="settings_notification_buttons">Botones laterales de la notificación</string>
+    <string name="settings_notification_seek_bar">Cambiar la posición desde la barra de la notificación</string>
     <string name="notification_buttons_time">Retroceder y avanzar</string>
     <string name="notification_buttons_chapters">Capítulo anterior y siguiente</string>
     <string name="settings_default_noise_reduction">Reducción de ruido en libros nuevos</string>
@@ -766,6 +767,7 @@
     <string name="settings_info_large_back">Cuántos minutos salta el botón grande de retroceder. Útil cuando te dormiste y te perdiste una parte.</string>
     <string name="settings_info_auto_stop">Si el libro se queda en pausa este tiempo, Abbay cierra el reproductor y sale de la notificación. El punto donde te quedaste queda guardado.</string>
     <string name="settings_info_notification_buttons">Los botones junto a reproducir en la notificación y en la pantalla de bloqueo. Pueden saltar unos segundos o cambiar de capítulo.</string>
+    <string name="settings_info_notification_seek_bar">Permite tocar o arrastrar la barra de progreso de la notificación y la pantalla de bloqueo para ir a otro punto. Desactivado, la barra solo muestra el progreso, así que un toque sin querer no cambia tu posición en el libro.</string>
     <string name="settings_info_continue_with_queue">Cuando un libro termina, el siguiente libro de tu cola empieza a sonar solo.</string>
     <string name="settings_info_statistics">Abbay apunta cuánto tiempo escuchas, para mostrarlo en tus estadísticas. Estas notas se quedan solo en tu móvil.</string>
     <string name="settings_info_silence_trim">Corta los pequeños silencios entre las palabras, así el libro termina antes sin que la voz suene acelerada. Vale para libros que aún no abriste; en cada libro se puede cambiar en los efectos de audio del reproductor.</string>
