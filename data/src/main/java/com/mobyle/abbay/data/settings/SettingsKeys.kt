@@ -62,6 +62,7 @@ internal object SettingsKeys {
     val skipButtonsInNotification = stringPreferencesKey("skipButtonsInNotification")
     val defaultNoiseReduction = stringPreferencesKey("defaultNoiseReduction")
     val coverOnLockScreen = booleanPreferencesKey("coverOnLockScreen")
+    val notificationSeekBar = booleanPreferencesKey("notificationSeekBar")
     val keepScreenOnWhileCharging = booleanPreferencesKey("keepScreenOnWhileCharging")
     val progressLabels = stringPreferencesKey("progressLabels")
     val hiddenQuickActions = stringSetPreferencesKey("hiddenQuickActions")
