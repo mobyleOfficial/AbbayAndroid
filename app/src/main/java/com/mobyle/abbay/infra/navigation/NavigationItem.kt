@@ -37,19 +37,19 @@ sealed class NavigationItem(val route: String) {
     data object BookList : NavigationItem(Screen.BOOKS_LIST.name)
     data object Settings : NavigationItem(Screen.SETTINGS.name)
     data object BookDetails : NavigationItem("${Screen.BOOK_DETAILS.name}/{bookId}") {
-        fun routeFor(bookId: String) = "${Screen.BOOK_DETAILS.name}/$bookId"
+        fun routeFor(bookId: String) = "${Screen.BOOK_DETAILS.name}/${Uri.encode(bookId)}"
     }
     data object Bookmarks : NavigationItem("${Screen.BOOKMARKS.name}/{bookId}") {
-        fun routeFor(bookId: String) = "${Screen.BOOKMARKS.name}/$bookId"
+        fun routeFor(bookId: String) = "${Screen.BOOKMARKS.name}/${Uri.encode(bookId)}"
     }
     data object History : NavigationItem("${Screen.HISTORY.name}/{bookId}") {
-        fun routeFor(bookId: String) = "${Screen.HISTORY.name}/$bookId"
+        fun routeFor(bookId: String) = "${Screen.HISTORY.name}/${Uri.encode(bookId)}"
     }
     data object Queue : NavigationItem(Screen.QUEUE.name)
     data object Diagnostics : NavigationItem(Screen.DIAGNOSTICS.name)
     data object Licenses : NavigationItem(Screen.LICENSES.name)
     data object Converter : NavigationItem("${Screen.CONVERTER.name}?bookId={bookId}") {
-        fun routeFor(bookId: String?) = "${Screen.CONVERTER.name}?bookId=${bookId.orEmpty()}"
+        fun routeFor(bookId: String?) = "${Screen.CONVERTER.name}?bookId=${Uri.encode(bookId.orEmpty())}"
     }
     data object Search : NavigationItem(Screen.SEARCH.name)
     data object LibriVox : NavigationItem(
@@ -105,12 +105,12 @@ sealed class NavigationItem(val route: String) {
     }
     data object Statistics : NavigationItem(Screen.STATISTICS.name)
     data object BookStatistics : NavigationItem("${Screen.BOOK_STATISTICS.name}/{bookId}") {
-        fun routeFor(bookId: String) = "${Screen.BOOK_STATISTICS.name}/$bookId"
+        fun routeFor(bookId: String) = "${Screen.BOOK_STATISTICS.name}/${Uri.encode(bookId)}"
     }
     data object Text : NavigationItem("${Screen.TEXT.name}/{bookId}") {
-        fun routeFor(bookId: String) = "${Screen.TEXT.name}/$bookId"
+        fun routeFor(bookId: String) = "${Screen.TEXT.name}/${Uri.encode(bookId)}"
     }
     data object Characters : NavigationItem("${Screen.CHARACTERS.name}/{bookId}") {
-        fun routeFor(bookId: String) = "${Screen.CHARACTERS.name}/$bookId"
+        fun routeFor(bookId: String) = "${Screen.CHARACTERS.name}/${Uri.encode(bookId)}"
     }
 }
