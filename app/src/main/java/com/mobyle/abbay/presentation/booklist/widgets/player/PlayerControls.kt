@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -41,6 +42,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mobyle.abbay.R
@@ -156,6 +158,7 @@ private fun ChapterSeekBar(position: PlayerPosition, labels: ProgressLabels, ski
             },
             modifier = Modifier
                 .fillMaxWidth()
+                .bleedHorizontally(THUMB_DRAGGED / 2)
                 .semantics {
                     contentDescription = seekLabel
                     stateDescription = seekState
@@ -166,14 +169,32 @@ private fun ChapterSeekBar(position: PlayerPosition, labels: ProgressLabels, ski
     }
 }
 
+/**
+ * The Material slider insets its track by half the thumb slot on each side. Widening the slider by that much on both
+ * sides lines the track up with the labels below it and the rest of the player.
+ */
+private fun Modifier.bleedHorizontally(amount: Dp) = layout { measurable, constraints ->
+    val bleed = amount.roundToPx()
+    val placeable = measurable.measure(
+        constraints.copy(
+            minWidth = constraints.minWidth + bleed * 2,
+            maxWidth = if (constraints.hasBoundedWidth) constraints.maxWidth + bleed * 2 else constraints.maxWidth,
+        ),
+    )
+    layout(placeable.width - bleed * 2, placeable.height) { placeable.place(-bleed, 0) }
+}
+
+/** The slot keeps the dragged size, so the track does not shrink and shift while the thumb grows. */
 @Composable
 private fun ScrubberThumb(isDragging: Boolean) {
-    Box(
-        modifier = Modifier
-            .size(if (isDragging) THUMB_DRAGGED else THUMB_IDLE)
-            .clip(CircleShape)
-            .background(AbbayColors.content),
-    )
+    Box(modifier = Modifier.size(THUMB_DRAGGED), contentAlignment = Alignment.Center) {
+        Box(
+            modifier = Modifier
+                .size(if (isDragging) THUMB_DRAGGED else THUMB_IDLE)
+                .clip(CircleShape)
+                .background(AbbayColors.content),
+        )
+    }
 }
 
 @Composable
