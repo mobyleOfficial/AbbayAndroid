@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.mobyle.abbay.R
 import com.model.Chapter
+import com.settings.ProgressLabels
 import java.text.NumberFormat
 import java.util.concurrent.TimeUnit
 
@@ -23,16 +24,33 @@ fun chapterTitle(chapter: Chapter?): String = when {
 }
 
 @Composable
-fun timeLeftLabel(remainingBookMs: Long, speed: Float): String {
-    val wallClockMs = (remainingBookMs / speed.coerceAtLeast(MINIMUM_SPEED)).toLong().coerceAtLeast(0L)
+fun timeLeftLabel(remainingBookMs: Long, speed: Float): String =
+    stringResource(R.string.player_time_left, durationLabel(wallClockMs(remainingBookMs, speed)))
+
+/** The whole-book line: time left, or time listened over the total, as the progress labels setting asks. */
+@Composable
+fun bookTimeLabel(bookPositionMs: Long, durationMs: Long, speed: Float, labels: ProgressLabels): String = when (labels) {
+    ProgressLabels.ELAPSED_AND_REMAINING -> timeLeftLabel(durationMs - bookPositionMs, speed)
+    ProgressLabels.ELAPSED_AND_TOTAL -> stringResource(
+        R.string.player_time_of_total,
+        durationLabel(wallClockMs(bookPositionMs, speed)),
+        durationLabel(wallClockMs(durationMs, speed)),
+    )
+}
+
+/** Book time as it passes at [speed]: an hour of audio at 2× takes half an hour. */
+fun wallClockMs(bookMs: Long, speed: Float): Long =
+    (bookMs / speed.coerceAtLeast(MINIMUM_SPEED)).toLong().coerceAtLeast(0L)
+
+@Composable
+private fun durationLabel(wallClockMs: Long): String {
     val hours = TimeUnit.MILLISECONDS.toHours(wallClockMs).toInt()
     val minutes = (TimeUnit.MILLISECONDS.toMinutes(wallClockMs) % MINUTES_PER_HOUR).toInt()
-    val duration = if (hours > 0) {
+    return if (hours > 0) {
         stringResource(R.string.player_hours_minutes, hours, minutes)
     } else {
         stringResource(R.string.player_minutes, minutes)
     }
-    return stringResource(R.string.player_time_left, duration)
 }
 
 private const val MINIMUM_SPEED = 0.5f
