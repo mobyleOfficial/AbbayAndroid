@@ -583,6 +583,8 @@
     <string name="player_close_chapters">Fechar capítulos</string>
     <string name="player_chapter_current">Capítulo atual</string>
     <string name="player_chapter_finished">Concluído</string>
+    <string name="player_chapter_show_length">Mostrar duração</string>
+    <string name="player_chapter_hide_length">Ocultar duração</string>
     <string name="librivox_title">LibriVox</string>
     <string name="librivox_search_hint">Buscar audiolivros grátis</string>
     <string name="librivox_popular">Populares na LibriVox</string>
