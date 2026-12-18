@@ -77,7 +77,6 @@ fun AbbayNavHost(
         PlayBesideScreens(viewModel, host, navController)
         AbbayScreens(viewModel, host, player, navController, startDestination, modifier)
     }
-    // Here, not in the player: on a wide screen two players are composed (the mini player's and the pane's).
     val showScreenLockChoice by viewModel.showScreenLockChoice.collectAsState()
     if (showScreenLockChoice) {
         ScreenLockModeDialog(onChoose = viewModel::chooseScreenLockMode, onDismissRequest = viewModel::dismissScreenLockChoice)

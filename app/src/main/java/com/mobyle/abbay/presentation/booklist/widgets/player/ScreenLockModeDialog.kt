@@ -24,7 +24,6 @@ import com.mobyle.abbay.presentation.common.widgets.AbbayAlertDialog
 import com.mobyle.abbay.presentation.common.widgets.AbbayTextButton
 import com.settings.ScreenLockMode
 
-/** Asked the first time the player is locked: choosing locks it; closing it locks nothing, so the next lock asks again. */
 @Composable
 fun ScreenLockModeDialog(onChoose: (ScreenLockMode) -> Unit, onDismissRequest: () -> Unit) {
     AbbayAlertDialog(

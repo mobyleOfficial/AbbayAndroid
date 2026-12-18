@@ -579,7 +579,6 @@ class BooksListViewModel @Inject constructor(
         isScreenLocked.value = isDisabled
     }
 
-    /** The lock button: its first use ever asks what the lock should still let through, before locking. */
     fun toggleScreenLock(lock: Boolean) {
         if (lock && settings.value.screenLockMode == null) {
             _showScreenLockChoice.value = true
@@ -594,7 +593,6 @@ class BooksListViewModel @Inject constructor(
         viewModelScope.launch { updateAppSettings { it.copy(screenLockMode = mode) } }
     }
 
-    /** Closed without choosing: nothing is locked or saved, so the next lock asks again. */
     fun dismissScreenLockChoice() {
         _showScreenLockChoice.value = false
     }

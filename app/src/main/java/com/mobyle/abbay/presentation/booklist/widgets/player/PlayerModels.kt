@@ -41,7 +41,6 @@ class PlayerActions(
     val onScrub: (bookPositionMs: Long?) -> Unit = {},
 )
 
-/** The play button the lock still lets through: where it is on screen ([boundsInRoot]), drawn again above the overlay. */
 internal class LockPlayThrough(val boundsInRoot: Rect, val playerIcon: PlayingState, val onClick: () -> Unit)
 
 data class PlayerSkips(

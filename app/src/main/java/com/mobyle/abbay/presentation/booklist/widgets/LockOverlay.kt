@@ -48,7 +48,6 @@ internal fun LockOverlay(
     }
 }
 
-/** Over the overlay, where the player's own play button is: a tap there plays or pauses instead of hitting the lock. */
 @Composable
 private fun PlayThroughButton(playThrough: LockPlayThrough, overlayBounds: Rect) {
     val bounds = playThrough.boundsInRoot

@@ -66,7 +66,6 @@ internal fun ControlSettings(settings: AppSettings, change: ((AppSettings) -> Ap
     }
 }
 
-/** What the player's lock still lets through; until it is first chosen, the lock blocks everything. */
 @Composable
 private fun ScreenLockSetting(settings: AppSettings, change: ((AppSettings) -> AppSettings) -> Unit) {
     ChoiceSetting(

@@ -275,7 +275,6 @@ private fun TransportRow(
         SkipButton(stringResource(R.string.player_skip_back_seconds, skips.smallBackSeconds), skips.smallBackSeconds) {
             actions.onSeekBy(-skips.smallBackSeconds * MILLIS_PER_SECOND)
         }
-        // Where it is on screen, for the lock to keep it working above its overlay when play/pause is let through.
         Box(modifier = Modifier.onGloballyPositioned { onPlayButtonBounds(it.boundsInRoot()) }) {
             PlayButton(playerIcon, size = PLAY_BUTTON_SIZE.dp, filled = true) { actions.onPlayButtonClick(book.progress) }
         }
