@@ -42,6 +42,7 @@ import com.model.Book
 import com.model.BookState
 import com.readalong.ReadAlongAvailability
 import com.settings.AppSettings
+import com.settings.ScreenLockMode
 import kotlinx.coroutines.launch
 
 /** What the player drives and where its menu leads, shared by the library's sheet and the player pane beside any screen. */
@@ -118,6 +119,7 @@ fun LibraryPlayer(
             chapters = presentation.chaptersToggle(),
             onClose = if (isPane) ({ scope.launch { presentation.close() } }) else null,
             onExpand = { scope.launch { presentation.open() } },
+            screenLockMode = appSettings.screenLockMode ?: ScreenLockMode.EVERYTHING,
         )
     }
 }
@@ -145,7 +147,7 @@ private fun playerActions(book: Book, dependencies: LibraryPlayerDependencies, s
         onApplyBookSpeed = viewModel::changeSpeed,
         onSetDefaultSpeed = { speed -> viewModel.setDefaultSpeed(speed) },
         onTrackChanged = viewModel::syncPositionFromPlayer,
-        onLockScreen = viewModel::updateIsScreenLocked,
+        onLockScreen = viewModel::toggleScreenLock,
         onOpenDetails = { navigation.bookDetails(book.id) },
         onMarkFinished = { viewModel.markBook(book, BookState.FINISHED) },
         onOpenSettings = navigation.settings,

@@ -798,4 +798,11 @@
     <string name="settings_info_cast_processed_audio">When you send the book to a TV or speaker, your audio effects (shorter silences, louder voice, equalizer) go with it.</string>
     <string name="settings_info_keep_screen_on">While the phone is charging and Abbay is open, the screen doesn\'t turn off by itself.</string>
     <string name="settings_info_progress_labels">Choose what shows under the book\'s bar: how much is left, or how long the whole book is.</string>
+    <string name="screen_lock_mode_title">How should the lock work?</string>
+    <string name="screen_lock_mode_message">Choose what still works while the player is locked.</string>
+    <string name="screen_lock_mode_everything">Lock everything</string>
+    <string name="screen_lock_mode_all_but_play_pause">Lock everything except play/pause</string>
+    <string name="screen_lock_mode_footer">You can change this later in Settings.</string>
+    <string name="settings_screen_lock_mode">Player lock</string>
+    <string name="settings_info_screen_lock_mode">What still works while the player\'s screen is locked: nothing, or only the play/pause button.</string>
 </resources>

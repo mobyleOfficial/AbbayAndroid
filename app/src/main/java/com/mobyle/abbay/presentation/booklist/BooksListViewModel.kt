@@ -20,6 +20,7 @@ import com.player.PlayerError
 import com.player.PlayerState
 import com.player.SleepTimerMode
 import com.settings.AppSettings
+import com.settings.ScreenLockMode
 import com.usecase.AddBookmark
 import com.usecase.AddLibraryRoot
 import com.usecase.AddSingleFileBook
@@ -155,6 +156,9 @@ class BooksListViewModel @Inject constructor(
     val shouldOpenPlayerInStartup: StateFlow<Boolean> get() = _shouldOpenPlayerInStartup
 
     val isScreenLocked = MutableStateFlow(false)
+
+    private val _showScreenLockChoice = MutableStateFlow(false)
+    val showScreenLockChoice: StateFlow<Boolean> get() = _showScreenLockChoice
 
     private val settings: StateFlow<AppSettings> = observeAppSettings()
         .stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings())
@@ -573,6 +577,24 @@ class BooksListViewModel @Inject constructor(
 
     fun updateIsScreenLocked(isDisabled: Boolean) {
         isScreenLocked.value = isDisabled
+    }
+
+    fun toggleScreenLock(lock: Boolean) {
+        if (lock && settings.value.screenLockMode == null) {
+            _showScreenLockChoice.value = true
+        } else {
+            updateIsScreenLocked(lock)
+        }
+    }
+
+    fun chooseScreenLockMode(mode: ScreenLockMode) {
+        _showScreenLockChoice.value = false
+        updateIsScreenLocked(true)
+        viewModelScope.launch { updateAppSettings { it.copy(screenLockMode = mode) } }
+    }
+
+    fun dismissScreenLockChoice() {
+        _showScreenLockChoice.value = false
     }
 
     fun selectTab(tab: LibraryTab) {

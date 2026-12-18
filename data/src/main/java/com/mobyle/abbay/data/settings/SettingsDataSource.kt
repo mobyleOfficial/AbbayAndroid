@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.edit
 import com.library.LibraryTab
 import com.settings.AppSettings
 import com.settings.QuickAction
+import com.settings.ScreenLockMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -228,6 +229,8 @@ class SettingsDataSource @Inject constructor(private val dataStore: DataStore<Pr
         preferences[SettingsKeys.castProcessedAudio] = updated.castProcessedAudio
         preferences[SettingsKeys.readAlongEnabled] = updated.readAlongEnabled
         preferences[SettingsKeys.bookNameFromFolder] = updated.bookNameFromFolder
+        updated.screenLockMode?.let { preferences[SettingsKeys.screenLockMode] = it.name }
+            ?: preferences.remove(SettingsKeys.screenLockMode)
         preferences[SettingsKeys.libraryTabOrder] = updated.libraryTabOrder.joinToString(TAB_SEPARATOR) { it.name }
         preferences[SettingsKeys.hiddenLibraryTabs] = updated.hiddenLibraryTabs.mapTo(mutableSetOf()) { it.name }
     }
@@ -246,6 +249,7 @@ class SettingsDataSource @Inject constructor(private val dataStore: DataStore<Pr
         castProcessedAudio = preferences.valueOr(SettingsKeys.castProcessedAudio, castProcessedAudio),
         readAlongEnabled = preferences.valueOr(SettingsKeys.readAlongEnabled, readAlongEnabled),
         bookNameFromFolder = preferences.valueOr(SettingsKeys.bookNameFromFolder, bookNameFromFolder),
+        screenLockMode = preferences[SettingsKeys.screenLockMode]?.let { name -> ScreenLockMode.entries.firstOrNull { it.name == name } },
         libraryTabOrder = preferences[SettingsKeys.libraryTabOrder]?.split(TAB_SEPARATOR)
             ?.mapNotNull { name -> LibraryTab.entries.firstOrNull { it.name == name } }
             ?: libraryTabOrder,

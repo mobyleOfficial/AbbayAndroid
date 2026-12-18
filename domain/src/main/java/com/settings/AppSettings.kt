@@ -74,6 +74,7 @@ data class AppSettings(
     val castProcessedAudio: Boolean = true,
     val readAlongEnabled: Boolean = false,
     val bookNameFromFolder: Boolean = false,
+    val screenLockMode: ScreenLockMode? = null,
 ) {
     val visibleLibraryTabs: List<LibraryTab> get() = LibraryTab.visible(libraryTabOrder, hiddenLibraryTabs)
 

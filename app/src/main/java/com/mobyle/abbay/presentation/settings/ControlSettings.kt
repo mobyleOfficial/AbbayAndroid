@@ -4,9 +4,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.mobyle.abbay.R
+import com.mobyle.abbay.presentation.booklist.widgets.player.labelResource
 import com.settings.AppSettings
 import com.settings.HeadsetLongPressAction
 import com.settings.HeadsetSkipAction
+import com.settings.ScreenLockMode
 import com.settings.ShortInterruptionBehavior
 
 @Composable
@@ -59,8 +61,21 @@ internal fun ControlSettings(settings: AppSettings, change: ((AppSettings) -> Ap
         ) { enabled ->
             change { it.copy(castProcessedAudio = enabled) }
         }
+        ScreenLockSetting(settings, change)
         QuickActionSettings(settings, change)
     }
+}
+
+@Composable
+private fun ScreenLockSetting(settings: AppSettings, change: ((AppSettings) -> AppSettings) -> Unit) {
+    ChoiceSetting(
+        label = stringResource(R.string.settings_screen_lock_mode),
+        info = R.string.settings_info_screen_lock_mode,
+        options = ScreenLockMode.entries,
+        selected = settings.screenLockMode ?: ScreenLockMode.EVERYTHING,
+        optionLabel = { stringResource(it.labelResource()) },
+        onSelect = { mode -> change { it.copy(screenLockMode = mode) } },
+    )
 }
 
 /** What the headset (or car) buttons do. */

@@ -70,6 +70,7 @@ internal object SettingsKeys {
     val castProcessedAudio = booleanPreferencesKey("castProcessedAudio")
     val readAlongEnabled = booleanPreferencesKey("readAlong")
     val bookNameFromFolder = booleanPreferencesKey("bookNameFromFolder")
+    val screenLockMode = stringPreferencesKey("screenLockMode")
 
     val libraryTabOrder = stringPreferencesKey("libraryTabOrder")
     val hiddenLibraryTabs = stringSetPreferencesKey("hiddenLibraryTabs")
