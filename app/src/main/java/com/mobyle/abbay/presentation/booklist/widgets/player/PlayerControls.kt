@@ -78,7 +78,7 @@ fun PlayerControls(
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         TitleBlock(book, position)
         ChapterSeekBar(position, display.progressLabels, skips, actions)
-        BookProgress(book, position, silenceSavedMs = effects.effects?.silenceSavedMs ?: 0L)
+        BookProgress(book, position, display.progressLabels, silenceSavedMs = effects.effects?.silenceSavedMs ?: 0L)
         TransportRow(book, playerIcon, skips, actions, onPlayButtonBounds)
         PillsRow(book, position, chapters, readAlong, actions)
         QuickActionsRow(sleepTimer, sleepSettings, actions, effects = effects, options = options, hidden = display.hiddenQuickActions)
@@ -229,7 +229,7 @@ private fun SeekLabels(elapsedMs: Long, position: PlayerPosition, labels: Progre
 }
 
 @Composable
-private fun BookProgress(book: Book, position: PlayerPosition, silenceSavedMs: Long) {
+private fun BookProgress(book: Book, position: PlayerPosition, labels: ProgressLabels, silenceSavedMs: Long) {
     val fraction = progressFraction(position.bookPositionMs, book.duration)
     val progressLabel = stringResource(R.string.player_book_progress)
     val labelStyle = MaterialTheme.typography.bodySmall
@@ -240,7 +240,8 @@ private fun BookProgress(book: Book, position: PlayerPosition, silenceSavedMs: L
             modifier = Modifier.semantics { contentDescription = progressLabel },
         )
         Row(modifier = Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(timeLeftLabel(book.duration - position.bookPositionMs, book.speed), style = labelStyle, color = labelColor)
+            val bookLabels = if (position.chapterCount > 1) labels else ProgressLabels.ELAPSED_AND_REMAINING
+            Text(bookTimeLabel(position.bookPositionMs, book.duration, book.speed, bookLabels), style = labelStyle, color = labelColor)
             if (silenceSavedMs >= MILLIS_PER_MINUTE) {
                 Text(
                     stringResource(R.string.effects_saved_short, (silenceSavedMs / MILLIS_PER_MINUTE).toInt()),

@@ -101,6 +101,7 @@
     <string name="player_chapter_untitled">Capítulo %1$d</string>
     <string name="player_chapters">Capítulos</string>
     <string name="player_time_left">faltam %1$s</string>
+    <string name="player_time_of_total">%1$s de %2$s</string>
     <string name="player_hours_minutes">%1$d h %2$02d min</string>
     <string name="player_minutes">%1$d min</string>
     <string name="player_percent">%1$d%%</string>
