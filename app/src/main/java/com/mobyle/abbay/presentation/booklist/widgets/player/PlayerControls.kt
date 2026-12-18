@@ -236,7 +236,6 @@ private fun BookProgress(book: Book, position: PlayerPosition, labels: ProgressL
             modifier = Modifier.semantics { contentDescription = progressLabel },
         )
         Row(modifier = Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            // With one track and no chapters the seek bar above already spans the whole book and shows its total.
             val bookLabels = if (position.chapterCount > 1) labels else ProgressLabels.ELAPSED_AND_REMAINING
             Text(bookTimeLabel(position.bookPositionMs, book.duration, book.speed, bookLabels), style = labelStyle, color = labelColor)
             if (silenceSavedMs >= MILLIS_PER_MINUTE) {
