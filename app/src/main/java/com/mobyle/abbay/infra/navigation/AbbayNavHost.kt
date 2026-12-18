@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -31,6 +32,7 @@ import com.mobyle.abbay.presentation.booklist.LibraryPlayerDependencies
 import com.mobyle.abbay.presentation.booklist.LibraryPlayerHost
 import com.mobyle.abbay.presentation.booklist.PlayerNavigation
 import com.mobyle.abbay.presentation.booklist.isSplit
+import com.mobyle.abbay.presentation.booklist.widgets.player.ScreenLockModeDialog
 import com.mobyle.abbay.presentation.bookmarks.BookmarksScreen
 import com.mobyle.abbay.presentation.characters.CharactersScreen
 import com.mobyle.abbay.presentation.common.widgets.ReadableWidth
@@ -74,6 +76,11 @@ fun AbbayNavHost(
     AdaptiveLibraryShell(player) { host ->
         PlayBesideScreens(viewModel, host, navController)
         AbbayScreens(viewModel, host, player, navController, startDestination, modifier)
+    }
+    // Here, not in the player: on a wide screen two players are composed (the mini player's and the pane's).
+    val showScreenLockChoice by viewModel.showScreenLockChoice.collectAsState()
+    if (showScreenLockChoice) {
+        ScreenLockModeDialog(onChoose = viewModel::chooseScreenLockMode, onDismissRequest = viewModel::dismissScreenLockChoice)
     }
 }
 

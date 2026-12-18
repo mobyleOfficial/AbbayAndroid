@@ -793,4 +793,11 @@
     <string name="settings_info_cast_processed_audio">Quando você manda o livro para uma TV ou caixa de som, os efeitos de áudio (silêncios encurtados, voz mais alta, equalizador) vão junto.</string>
     <string name="settings_info_keep_screen_on">Enquanto o celular está carregando e o Abbay está aberto, a tela não apaga sozinha.</string>
     <string name="settings_info_progress_labels">Escolha o que aparece embaixo da barra do livro: quanto falta para acabar, ou quanto tempo o livro tem no total.</string>
+    <string name="screen_lock_mode_title">Como o bloqueio deve funcionar?</string>
+    <string name="screen_lock_mode_message">Escolha o que continua funcionando enquanto o player está travado.</string>
+    <string name="screen_lock_mode_everything">Travar tudo</string>
+    <string name="screen_lock_mode_all_but_play_pause">Travar tudo menos play/pause</string>
+    <string name="screen_lock_mode_footer">Você pode mudar isso depois nas Configurações.</string>
+    <string name="settings_screen_lock_mode">Trava do player</string>
+    <string name="settings_info_screen_lock_mode">O que continua funcionando com a tela do player travada: nada, ou só o botão de play/pause.</string>
 </resources>

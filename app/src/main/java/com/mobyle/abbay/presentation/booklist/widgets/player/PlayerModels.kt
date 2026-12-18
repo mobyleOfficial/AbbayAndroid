@@ -2,6 +2,7 @@ package com.mobyle.abbay.presentation.booklist.widgets.player
 
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import com.listening.ShakeSensitivity
 import com.model.Book
 import com.model.Chapter
@@ -39,6 +40,9 @@ class PlayerActions(
     /** The scrubber's finger is at this book position, or lifted (null): the read-along text follows it. */
     val onScrub: (bookPositionMs: Long?) -> Unit = {},
 )
+
+/** The play button the lock still lets through: where it is on screen ([boundsInRoot]), drawn again above the overlay. */
+internal class LockPlayThrough(val boundsInRoot: Rect, val playerIcon: PlayingState, val onClick: () -> Unit)
 
 data class PlayerSkips(
     val smallBackSeconds: Int = 15,

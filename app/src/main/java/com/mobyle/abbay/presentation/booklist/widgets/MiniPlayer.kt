@@ -1,8 +1,6 @@
 package com.mobyle.abbay.presentation.booklist.widgets
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,7 +18,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -34,6 +31,7 @@ import com.mobyle.abbay.R
 import com.mobyle.abbay.presentation.booklist.widgets.models.LayoutId
 import com.mobyle.abbay.presentation.booklist.widgets.player.ChaptersSheet
 import com.mobyle.abbay.presentation.booklist.widgets.player.ChaptersToggle
+import com.mobyle.abbay.presentation.booklist.widgets.player.LockPlayThrough
 import com.mobyle.abbay.presentation.booklist.widgets.player.MiniPlayerRow
 import com.mobyle.abbay.presentation.booklist.widgets.player.PlayerActions
 import com.mobyle.abbay.presentation.booklist.widgets.player.PlayerControls
@@ -46,7 +44,6 @@ import com.mobyle.abbay.presentation.booklist.widgets.player.PlayerSkips
 import com.mobyle.abbay.presentation.booklist.widgets.player.PlayerTopBar
 import com.mobyle.abbay.presentation.booklist.widgets.player.PlayingState
 import com.mobyle.abbay.presentation.booklist.widgets.player.ReadAlongToggle
-import com.mobyle.abbay.presentation.booklist.widgets.player.ScreenLockedAlert
 import com.mobyle.abbay.presentation.booklist.widgets.player.SleepSheetSettings
 import com.mobyle.abbay.presentation.booklist.widgets.player.chaptersToggleOf
 import com.mobyle.abbay.presentation.booklist.widgets.player.playingStateOf
@@ -58,6 +55,7 @@ import com.mobyle.abbay.presentation.options.PlaybackOptionsPanel
 import com.mobyle.abbay.presentation.utils.currentFraction
 import com.model.Book
 import com.player.PlayerState
+import com.settings.ScreenLockMode
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterialApi::class, ExperimentalMotionApi::class, ExperimentalFoundationApi::class)
@@ -79,6 +77,7 @@ fun MiniPlayer(
     onClose: (() -> Unit)? = null,
     onExpand: () -> Unit = {},
     readAlong: PlayerReadAlong? = null,
+    screenLockMode: ScreenLockMode = ScreenLockMode.EVERYTHING,
 ) {
     val fraction = scaffoldState.currentFraction.coerceIn(0f, 1f)
     val isExpanded = fraction == 1f
@@ -89,6 +88,9 @@ fun MiniPlayer(
     // Only once the player is fully open: while it moves, the cover shrinks into the mini player's.
     val textInCover = readAlong?.takeIf { it.toggle.isOffered && it.toggle.showsText && isExpanded }
     var coverBounds by remember { mutableStateOf(Rect.Zero) }
+    var playButtonBounds by remember { mutableStateOf(Rect.Zero) }
+    val playThrough = LockPlayThrough(playButtonBounds, playerIcon) { actions.onPlayButtonClick(book.progress) }
+        .takeIf { screenLockMode == ScreenLockMode.ALL_BUT_PLAY_PAUSE }
 
     Box(modifier = modifier.fillMaxSize()) {
         MotionLayout(
@@ -96,7 +98,7 @@ fun MiniPlayer(
             progress = fraction,
             modifier = Modifier.fillMaxSize().coverTintBackground(rememberCoverTint(book.thumbnail), gradientStrength = fraction),
         ) {
-            CollapsedRow(book, position, playerIcon, isScreenLocked, actions, onExpand, isCollapsed = fraction == 0f)
+            CollapsedRow(book, position, playerIcon, isScreenLocked && playThrough == null, actions, onExpand, isCollapsed = fraction == 0f)
 
             PlayerControls(
                 book = book,
@@ -112,6 +114,7 @@ fun MiniPlayer(
                 options = options,
                 display = display,
                 readAlong = readAlong?.toggle ?: ReadAlongToggle(),
+                onPlayButtonBounds = { playButtonBounds = it },
             )
 
             Cover(
@@ -134,11 +137,7 @@ fun MiniPlayer(
                 modifier = Modifier.fillMaxWidth().layoutId(LayoutId.TOP_CONTENT.id),
             )
 
-            LockOverlay(
-                isScreenLocked = isScreenLocked,
-                onUnlock = { actions.onLockScreen(false) },
-                modifier = Modifier.layoutId(LayoutId.LOCK_OVERLAY.id),
-            )
+            PlayerLockOverlay(isScreenLocked, playThrough, actions)
         }
         textInCover?.let { TextOverCover(it, coverBounds, isPane = onClose != null, isScreenLocked, actions) }
     }
@@ -219,6 +218,16 @@ private fun rememberPlayerMotionScene(): MotionScene {
 }
 
 @Composable
+private fun PlayerLockOverlay(isScreenLocked: Boolean, playThrough: LockPlayThrough?, actions: PlayerActions) {
+    LockOverlay(
+        isScreenLocked = isScreenLocked,
+        onUnlock = { actions.onLockScreen(false) },
+        modifier = Modifier.layoutId(LayoutId.LOCK_OVERLAY.id),
+        playThrough = playThrough,
+    )
+}
+
+@Composable
 private fun PlayerEffects(book: Book, playerState: PlayerState, actions: PlayerActions) {
     LaunchedEffect(book.id) { actions.onApplyBookSpeed(book.speed) }
     LaunchedEffect(playerState.currentTrackIndex) { if (playerState.playWhenReady) actions.onTrackChanged() }
@@ -263,24 +272,6 @@ private fun rememberChaptersToggle(isExpanded: Boolean): ChaptersToggle {
     var isOpen by remember { mutableStateOf(false) }
     LaunchedEffect(isExpanded) { if (!isExpanded) isOpen = false }
     return ChaptersToggle(isOpen = isOpen && isExpanded, onToggle = { isOpen = !isOpen }, onClose = { isOpen = false })
-}
-
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-internal fun LockOverlay(isScreenLocked: Boolean, onUnlock: () -> Unit, modifier: Modifier = Modifier) {
-    var showUnlockDialog by remember { mutableStateOf(false) }
-    if (showUnlockDialog) ScreenLockedAlert { showUnlockDialog = false }
-
-    Box(modifier = modifier) {
-        if (isScreenLocked) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.4f))
-                    .combinedClickable(onClick = { showUnlockDialog = true }, onDoubleClick = onUnlock),
-            )
-        }
-    }
 }
 
 private val controlsPadding = PaddingValues(start = 28.dp, end = 28.dp, top = 16.dp, bottom = 30.dp)

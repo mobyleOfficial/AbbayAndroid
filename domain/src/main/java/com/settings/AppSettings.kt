@@ -74,6 +74,8 @@ data class AppSettings(
     val castProcessedAudio: Boolean = true,
     val readAlongEnabled: Boolean = false,
     val bookNameFromFolder: Boolean = false,
+    /** Chosen the first time the player is locked; null until then, when the lock blocks everything. */
+    val screenLockMode: ScreenLockMode? = null,
 ) {
     val visibleLibraryTabs: List<LibraryTab> get() = LibraryTab.visible(libraryTabOrder, hiddenLibraryTabs)
 

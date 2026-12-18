@@ -28,9 +28,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -70,12 +73,13 @@ fun PlayerControls(
     options: PlaybackOptionsPanel = PlaybackOptionsPanel(),
     display: PlayerDisplay = PlayerDisplay(),
     readAlong: ReadAlongToggle = ReadAlongToggle(),
+    onPlayButtonBounds: (Rect) -> Unit = {},
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         TitleBlock(book, position)
         ChapterSeekBar(position, display.progressLabels, skips, actions)
         BookProgress(book, position, silenceSavedMs = effects.effects?.silenceSavedMs ?: 0L)
-        TransportRow(book, playerIcon, skips, actions)
+        TransportRow(book, playerIcon, skips, actions, onPlayButtonBounds)
         PillsRow(book, position, chapters, readAlong, actions)
         QuickActionsRow(sleepTimer, sleepSettings, actions, effects = effects, options = options, hidden = display.hiddenQuickActions)
     }
@@ -255,6 +259,7 @@ private fun TransportRow(
     playerIcon: PlayingState,
     skips: PlayerSkips,
     actions: PlayerActions,
+    onPlayButtonBounds: (Rect) -> Unit,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
@@ -270,7 +275,10 @@ private fun TransportRow(
         SkipButton(stringResource(R.string.player_skip_back_seconds, skips.smallBackSeconds), skips.smallBackSeconds) {
             actions.onSeekBy(-skips.smallBackSeconds * MILLIS_PER_SECOND)
         }
-        PlayButton(playerIcon, size = PLAY_BUTTON_SIZE.dp, filled = true) { actions.onPlayButtonClick(book.progress) }
+        // Where it is on screen, for the lock to keep it working above its overlay when play/pause is let through.
+        Box(modifier = Modifier.onGloballyPositioned { onPlayButtonBounds(it.boundsInRoot()) }) {
+            PlayButton(playerIcon, size = PLAY_BUTTON_SIZE.dp, filled = true) { actions.onPlayButtonClick(book.progress) }
+        }
         SkipButton(
             stringResource(R.string.player_skip_forward_seconds, skips.smallForwardSeconds),
             skips.smallForwardSeconds,

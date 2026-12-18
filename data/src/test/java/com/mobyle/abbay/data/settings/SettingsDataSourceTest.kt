@@ -9,6 +9,7 @@ import com.settings.NotificationSkipButtons
 import com.settings.ProgressLabels
 import com.settings.QuickAction
 import com.settings.RescanOnStart
+import com.settings.ScreenLockMode
 import com.settings.ThemeMode
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -74,6 +75,7 @@ class SettingsDataSourceTest {
             castProcessedAudio = false,
             libraryTabOrder = listOf(LibraryTab.ALL, LibraryTab.FINISHED, LibraryTab.NEW, LibraryTab.IN_PROGRESS),
             hiddenLibraryTabs = setOf(LibraryTab.NEW),
+            screenLockMode = ScreenLockMode.ALL_BUT_PLAY_PAUSE,
         )
 
         dataSource.updateSettings { changed }
