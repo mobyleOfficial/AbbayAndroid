@@ -805,4 +805,11 @@
     <string name="screen_lock_mode_footer">You can change this later in Settings.</string>
     <string name="settings_screen_lock_mode">Player lock</string>
     <string name="settings_info_screen_lock_mode">What still works while the player\'s screen is locked: nothing, or only the play/pause button.</string>
+    <string name="settings_standby">Standby display</string>
+    <string name="settings_info_standby">With the screen kept on and the player open, the book\'s cover, title and progress fill the screen after a while without touching it. Touch anywhere to go back to the player.</string>
+    <string name="settings_standby_delay">Start standby after</string>
+    <string name="settings_standby_dim">Dim the standby display</string>
+    <string name="settings_standby_shift">Move the content slowly</string>
+    <string name="settings_info_standby_shift">Moves the cover and text a little every minute, so they don\'t leave marks on OLED screens.</string>
+    <string name="standby_leave">Back to the player</string>
 </resources>

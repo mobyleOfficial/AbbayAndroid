@@ -71,6 +71,10 @@ internal object SettingsKeys {
     val readAlongEnabled = booleanPreferencesKey("readAlong")
     val bookNameFromFolder = booleanPreferencesKey("bookNameFromFolder")
     val screenLockMode = stringPreferencesKey("screenLockMode")
+    val standbyEnabled = booleanPreferencesKey("standbyEnabled")
+    val standbyDelaySeconds = intPreferencesKey("standbyDelaySeconds")
+    val standbyDim = booleanPreferencesKey("standbyDim")
+    val standbyShiftContent = booleanPreferencesKey("standbyShiftContent")
 
     val libraryTabOrder = stringPreferencesKey("libraryTabOrder")
     val hiddenLibraryTabs = stringSetPreferencesKey("hiddenLibraryTabs")

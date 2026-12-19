@@ -801,4 +801,11 @@
     <string name="screen_lock_mode_footer">Puedes cambiarlo más tarde en Ajustes.</string>
     <string name="settings_screen_lock_mode">Bloqueo del reproductor</string>
     <string name="settings_info_screen_lock_mode">Qué sigue funcionando con la pantalla del reproductor bloqueada: nada, o solo el botón de reproducir/pausar.</string>
+    <string name="settings_standby">Modo standby</string>
+    <string name="settings_info_standby">Con la pantalla siempre encendida y el reproductor abierto, la portada, el título y el progreso del libro ocupan toda la pantalla tras un rato sin tocarla. Toca en cualquier lugar para volver al reproductor.</string>
+    <string name="settings_standby_delay">Entrar en standby tras</string>
+    <string name="settings_standby_dim">Atenuar la pantalla en standby</string>
+    <string name="settings_standby_shift">Mover el contenido poco a poco</string>
+    <string name="settings_info_standby_shift">Mueve un poco la portada y el texto cada minuto, para no dejar marcas en pantallas OLED.</string>
+    <string name="standby_leave">Volver al reproductor</string>
 </resources>

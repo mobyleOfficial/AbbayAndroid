@@ -122,6 +122,7 @@ private fun DisplaySettings(settings: AppSettings, change: ((AppSettings) -> App
     ) { enabled ->
         change { it.copy(keepScreenOnWhileCharging = enabled) }
     }
+    if (settings.keepScreenOnWhileCharging) StandbySettings(settings, change)
     ChoiceSetting(
         label = stringResource(R.string.settings_progress_labels),
         info = R.string.settings_info_progress_labels,
@@ -137,6 +138,37 @@ private fun DisplaySettings(settings: AppSettings, change: ((AppSettings) -> App
         },
         onSelect = { labels -> change { it.copy(progressLabels = labels) } },
     )
+}
+
+@Composable
+private fun StandbySettings(settings: AppSettings, change: ((AppSettings) -> AppSettings) -> Unit) {
+    SwitchSetting(R.string.settings_standby, settings.standbyEnabled, info = R.string.settings_info_standby) { enabled ->
+        change { it.copy(standbyEnabled = enabled) }
+    }
+    if (!settings.standbyEnabled) return
+    ChoiceSetting(
+        label = stringResource(R.string.settings_standby_delay),
+        options = STANDBY_DELAY_SECONDS,
+        selected = settings.standbyDelaySeconds,
+        optionLabel = { seconds ->
+            if (seconds < SECONDS_PER_MINUTE) {
+                stringResource(R.string.settings_seconds, seconds)
+            } else {
+                stringResource(R.string.player_minutes, seconds / SECONDS_PER_MINUTE)
+            }
+        },
+        onSelect = { seconds -> change { it.copy(standbyDelaySeconds = seconds) } },
+    )
+    SwitchSetting(R.string.settings_standby_dim, settings.standbyDim) { enabled ->
+        change { it.copy(standbyDim = enabled) }
+    }
+    SwitchSetting(
+        R.string.settings_standby_shift,
+        settings.standbyShiftContent,
+        info = R.string.settings_info_standby_shift,
+    ) { enabled ->
+        change { it.copy(standbyShiftContent = enabled) }
+    }
 }
 
 @Composable
@@ -206,3 +238,5 @@ private fun ThemeMode.labelResource(): Int = when (this) {
 }
 
 private const val SECTION_HEADER_ALPHA = 0.7f
+private const val SECONDS_PER_MINUTE = 60
+private val STANDBY_DELAY_SECONDS = listOf(15, 30, 60, 120)
