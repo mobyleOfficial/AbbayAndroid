@@ -1,6 +1,7 @@
 package com.mobyle.abbay.presentation.booklist.widgets.player
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,10 +26,15 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -179,25 +185,46 @@ private fun ChapterLeadingMark(chapter: Chapter, isCurrent: Boolean) {
 private fun ChapterTrailing(chapter: Chapter, state: ChapterRowState, currentProgress: Float) {
     val length = chapter.endMs - chapter.startMs
     when (state) {
-        ChapterRowState.FINISHED -> Icon(
-            Icons.Outlined.CheckCircle,
-            contentDescription = stringResource(R.string.player_chapter_finished),
-            tint = AbbayColors.content.copy(alpha = DIMMED_ALPHA),
-            modifier = Modifier.size(20.dp),
-        )
+        ChapterRowState.FINISHED -> FinishedChapterTrailing(length)
         ChapterRowState.CURRENT -> Text(
             stringResource(R.string.player_time_left, chapterLengthText((length * (1f - currentProgress.coerceIn(0f, 1f))).toLong())),
             style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
             color = MaterialTheme.colorScheme.tertiary,
             maxLines = 1,
         )
-        ChapterRowState.UPCOMING -> Text(
-            chapterLengthText(length),
-            style = MaterialTheme.typography.bodySmall,
-            color = AbbayColors.content.copy(alpha = SECONDARY_ALPHA),
-            maxLines = 1,
+        ChapterRowState.UPCOMING -> ChapterLength(length)
+    }
+}
+
+@Composable
+private fun FinishedChapterTrailing(length: Long) {
+    var showsLength by rememberSaveable { mutableStateOf(false) }
+    Row(
+        modifier = Modifier.clickable(
+            onClickLabel = stringResource(if (showsLength) R.string.player_chapter_hide_length else R.string.player_chapter_show_length),
+            role = Role.Button,
+        ) { showsLength = !showsLength },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        if (showsLength) ChapterLength(length)
+        Icon(
+            Icons.Outlined.CheckCircle,
+            contentDescription = stringResource(R.string.player_chapter_finished),
+            tint = AbbayColors.content.copy(alpha = DIMMED_ALPHA),
+            modifier = Modifier.size(20.dp),
         )
     }
+}
+
+@Composable
+private fun ChapterLength(length: Long) {
+    Text(
+        chapterLengthText(length),
+        style = MaterialTheme.typography.bodySmall,
+        color = AbbayColors.content.copy(alpha = SECONDARY_ALPHA),
+        maxLines = 1,
+    )
 }
 
 @Composable
