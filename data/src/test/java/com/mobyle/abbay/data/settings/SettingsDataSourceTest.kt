@@ -76,6 +76,10 @@ class SettingsDataSourceTest {
             libraryTabOrder = listOf(LibraryTab.ALL, LibraryTab.FINISHED, LibraryTab.NEW, LibraryTab.IN_PROGRESS),
             hiddenLibraryTabs = setOf(LibraryTab.NEW),
             screenLockMode = ScreenLockMode.ALL_BUT_PLAY_PAUSE,
+            standbyEnabled = true,
+            standbyDelaySeconds = 60,
+            standbyDim = true,
+            standbyShiftContent = false,
         )
 
         dataSource.updateSettings { changed }

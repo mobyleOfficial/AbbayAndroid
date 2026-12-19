@@ -52,6 +52,8 @@ import com.mobyle.abbay.presentation.queue.QueueScreen
 import com.mobyle.abbay.presentation.readalong.ReadAlongViewModel
 import com.mobyle.abbay.presentation.search.SearchScreen
 import com.mobyle.abbay.presentation.settings.SettingsScreen
+import com.mobyle.abbay.presentation.standby.PlayerStandby
+import com.mobyle.abbay.presentation.standby.StandbyOnPlayer
 import com.mobyle.abbay.presentation.statistics.BookStatisticsScreen
 import com.mobyle.abbay.presentation.statistics.StatisticsScreen
 import com.mobyle.abbay.presentation.subtitles.TextPaneScreen
@@ -66,6 +68,7 @@ fun AbbayNavHost(
     optionsViewModel: PlaybackOptionsViewModel = hiltViewModel(),
     documentsViewModel: CompanionDocumentsViewModel = hiltViewModel(),
     readAlongViewModel: ReadAlongViewModel = hiltViewModel(),
+    standby: PlayerStandby = remember { PlayerStandby() },
 ) {
     val player = remember(viewModel, effectsViewModel, optionsViewModel, documentsViewModel, readAlongViewModel, navController) {
         playerDependencies(
@@ -75,6 +78,7 @@ fun AbbayNavHost(
     }
     AdaptiveLibraryShell(player) { host ->
         PlayBesideScreens(viewModel, host, navController)
+        StandbyOnPlayer(standby, player, host, navController)
         AbbayScreens(viewModel, host, player, navController, startDestination, modifier)
     }
     val showScreenLockChoice by viewModel.showScreenLockChoice.collectAsState()
