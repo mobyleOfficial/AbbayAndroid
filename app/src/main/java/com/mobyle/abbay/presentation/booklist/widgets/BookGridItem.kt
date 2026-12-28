@@ -22,6 +22,7 @@ import com.mobyle.abbay.presentation.common.widgets.BookThumbnail
 import com.mobyle.abbay.presentation.common.widgets.ProgressCapsule
 import com.mobyle.abbay.presentation.common.widgets.StreamingBadge
 import com.mobyle.abbay.presentation.utils.debounceClick
+import com.mobyle.abbay.presentation.utils.toHHMMSS
 import com.model.Book
 
 @Composable
@@ -49,7 +50,7 @@ fun BookGridItem(book: Book, progressLabel: String, isPlaying: Boolean, onLongCl
         }
         BookTitle(book, isPlaying, maxLines = TITLE_LINES, modifier = Modifier.padding(top = 4.dp).heightIn(min = titleHeight))
         Text(bookStatusLine(book), style = statusStyle(), color = secondaryContent(), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(progressLabel, style = timeStyle(), color = secondaryContent(), maxLines = 1)
+        Text(if (isNewBook(book)) book.duration.toHHMMSS() else progressLabel, style = timeStyle(), color = secondaryContent(), maxLines = 1)
         val fraction = bookStartedFraction(book)
         ProgressCapsule(fraction = fraction ?: 0f, modifier = Modifier.alpha(if (fraction == null) 0f else 1f))
     }

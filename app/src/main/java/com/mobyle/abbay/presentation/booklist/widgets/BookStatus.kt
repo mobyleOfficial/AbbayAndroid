@@ -33,7 +33,7 @@ private fun listeningStatusLine(book: Book): String {
     val chapter = position.chapter
     return when {
         book.state == BookState.FINISHED -> stringResource(R.string.book_status_finished)
-        book.state == BookState.NEW || book.bookPositionMs <= 0L -> stringResource(R.string.book_status_new)
+        isNewBook(book) -> stringResource(R.string.book_status_new)
         chapter != null && position.chapterCount > 1 -> stringResource(
             R.string.book_status_chapter,
             chapter.index + 1,
@@ -42,6 +42,9 @@ private fun listeningStatusLine(book: Book): String {
         else -> timeLeftLabel(book.duration - book.bookPositionMs, book.speed)
     }
 }
+
+fun isNewBook(book: Book): Boolean =
+    book.state != BookState.FINISHED && (book.state == BookState.NEW || book.bookPositionMs <= 0L)
 
 fun bookStartedFraction(book: Book): Float? = when {
     book.state == BookState.FINISHED || book.bookPositionMs <= 0L || book.duration <= 0L -> null
