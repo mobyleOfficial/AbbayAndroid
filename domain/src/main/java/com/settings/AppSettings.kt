@@ -75,6 +75,10 @@ data class AppSettings(
     val readAlongEnabled: Boolean = false,
     val bookNameFromFolder: Boolean = false,
     val screenLockMode: ScreenLockMode? = null,
+    val standbyEnabled: Boolean = false,
+    val standbyDelaySeconds: Int = 30,
+    val standbyDim: Boolean = false,
+    val standbyShiftContent: Boolean = true,
 ) {
     val visibleLibraryTabs: List<LibraryTab> get() = LibraryTab.visible(libraryTabOrder, hiddenLibraryTabs)
 

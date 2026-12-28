@@ -231,6 +231,10 @@ class SettingsDataSource @Inject constructor(private val dataStore: DataStore<Pr
         preferences[SettingsKeys.bookNameFromFolder] = updated.bookNameFromFolder
         updated.screenLockMode?.let { preferences[SettingsKeys.screenLockMode] = it.name }
             ?: preferences.remove(SettingsKeys.screenLockMode)
+        preferences[SettingsKeys.standbyEnabled] = updated.standbyEnabled
+        preferences[SettingsKeys.standbyDelaySeconds] = updated.standbyDelaySeconds
+        preferences[SettingsKeys.standbyDim] = updated.standbyDim
+        preferences[SettingsKeys.standbyShiftContent] = updated.standbyShiftContent
         preferences[SettingsKeys.libraryTabOrder] = updated.libraryTabOrder.joinToString(TAB_SEPARATOR) { it.name }
         preferences[SettingsKeys.hiddenLibraryTabs] = updated.hiddenLibraryTabs.mapTo(mutableSetOf()) { it.name }
     }
@@ -250,6 +254,10 @@ class SettingsDataSource @Inject constructor(private val dataStore: DataStore<Pr
         readAlongEnabled = preferences.valueOr(SettingsKeys.readAlongEnabled, readAlongEnabled),
         bookNameFromFolder = preferences.valueOr(SettingsKeys.bookNameFromFolder, bookNameFromFolder),
         screenLockMode = preferences[SettingsKeys.screenLockMode]?.let { name -> ScreenLockMode.entries.firstOrNull { it.name == name } },
+        standbyEnabled = preferences.valueOr(SettingsKeys.standbyEnabled, standbyEnabled),
+        standbyDelaySeconds = preferences.valueOr(SettingsKeys.standbyDelaySeconds, standbyDelaySeconds),
+        standbyDim = preferences.valueOr(SettingsKeys.standbyDim, standbyDim),
+        standbyShiftContent = preferences.valueOr(SettingsKeys.standbyShiftContent, standbyShiftContent),
         libraryTabOrder = preferences[SettingsKeys.libraryTabOrder]?.split(TAB_SEPARATOR)
             ?.mapNotNull { name -> LibraryTab.entries.firstOrNull { it.name == name } }
             ?: libraryTabOrder,

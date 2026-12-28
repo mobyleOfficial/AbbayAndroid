@@ -110,15 +110,20 @@ val isDarkTheme: Boolean
 private const val HALF_LUMINANCE = 0.5f
 
 @Composable
-fun rememberCoverTint(thumbnail: String?): Color {
+fun rememberCoverAverage(thumbnail: String?): Color? {
     val context = LocalContext.current
-    val colorScheme = MaterialTheme.colorScheme
-    val isDark = isDarkTheme
     var average by remember(thumbnail) { mutableStateOf(CoverTint.cachedAverage(thumbnail)) }
     LaunchedEffect(thumbnail) {
         if (average == null && thumbnail != null) average = CoverTint.average(context, thumbnail)
     }
-    val target = average?.let { cover ->
+    return average
+}
+
+@Composable
+fun rememberCoverTint(thumbnail: String?): Color {
+    val colorScheme = MaterialTheme.colorScheme
+    val isDark = isDarkTheme
+    val target = rememberCoverAverage(thumbnail)?.let { cover ->
         if (isDark) CoverTint.darkenedForWhiteText(cover) else CoverTint.washedOver(cover, colorScheme.surface, colorScheme.onSurface)
     } ?: colorScheme.surface
     val tint by animateColorAsState(target, label = "coverTint")

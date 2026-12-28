@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.service.quicksettings.TileService
+import android.view.MotionEvent
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -14,14 +15,15 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
+import androidx.compose.foundation.layout.systemBarsIgnoringVisibility
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.material.ExperimentalMaterialApi
@@ -46,6 +48,8 @@ import com.mobyle.abbay.presentation.common.theme.LocalStatusBarColor
 import com.mobyle.abbay.presentation.common.theme.MyApplicationTheme
 import com.mobyle.abbay.presentation.common.theme.StatusBarColor
 import com.mobyle.abbay.presentation.common.theme.statusBarBackground
+import com.mobyle.abbay.presentation.standby.PlayerStandby
+import com.mobyle.abbay.presentation.standby.StandbyOverlay
 import com.mobyle.abbay.presentation.walkthrough.WalkthroughOverlay
 import com.model.DataResult
 import com.player.PlayerController
@@ -75,6 +79,8 @@ class MainActivity : ComponentActivity() {
     private var isPlayerReady = false
     private var settings = AppSettings()
     private val chargingScreenKeeper = ChargingScreenKeeper(this)
+    private val standby = PlayerStandby()
+    private var isWakingTouch = false
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLanguageStore.wrap(newBase))
@@ -102,6 +108,7 @@ class MainActivity : ComponentActivity() {
         setContent { AbbayRoot() }
     }
 
+    @OptIn(ExperimentalLayoutApi::class)
     @Composable
     private fun AbbayRoot() {
         val navController = rememberNavController()
@@ -121,16 +128,16 @@ class MainActivity : ComponentActivity() {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .windowInsetsTopHeight(WindowInsets.statusBars)
+                                .windowInsetsTopHeight(WindowInsets.statusBarsIgnoringVisibility)
                                 .statusBarBackground(statusBarColor)
                         )
                         Box(
                             modifier = Modifier
                                 .weight(1f)
                                 .fillMaxWidth()
-                                .consumeWindowInsets(WindowInsets.statusBars)
+                                .consumeWindowInsets(WindowInsets.statusBarsIgnoringVisibility)
                                 .windowInsetsPadding(
-                                    WindowInsets.systemBars.only(
+                                    WindowInsets.systemBarsIgnoringVisibility.only(
                                         WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom
                                     )
                                 )
@@ -139,15 +146,30 @@ class MainActivity : ComponentActivity() {
                             if (playerState.value.isConnected && isWalkthroughDecided.value) {
                                 AbbayNavHost(
                                     viewModel = booksViewModel,
-                                    navController = navController
+                                    navController = navController,
+                                    standby = standby,
                                 )
                                 WalkthroughOverlay(booksViewModel)
                             }
                         }
                     }
+                    StandbyOverlay(standby, booksViewModel, chargingScreenKeeper.isKeepingScreenOn)
                 }
             }
         }
+    }
+
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> isWakingTouch = standby.press()
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> standby.release()
+        }
+        return isWakingTouch || super.dispatchTouchEvent(event)
+    }
+
+    override fun onUserInteraction() {
+        super.onUserInteraction()
+        standby.restartCountdown()
     }
 
     override fun onNewIntent(intent: Intent) {
