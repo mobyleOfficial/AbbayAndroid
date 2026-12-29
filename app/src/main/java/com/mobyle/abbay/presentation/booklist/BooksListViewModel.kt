@@ -10,6 +10,7 @@ import com.model.Book
 import com.model.BookFile
 import com.model.BookState
 import com.model.Bookmark
+import com.model.DataResult
 import com.model.LibraryRoot
 import com.model.LibriVoxDownload
 import com.model.MultipleBooks
@@ -134,6 +135,9 @@ class BooksListViewModel @Inject constructor(
 
     private val _queueAdded = MutableSharedFlow<Boolean>(extraBufferCapacity = 1)
     val queueAdded: SharedFlow<Boolean> = _queueAdded.asSharedFlow()
+
+    private val _bookFilesNotDeleted = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val bookFilesNotDeleted: SharedFlow<Unit> = _bookFilesNotDeleted.asSharedFlow()
 
     private val _noiseReductionTurnedOff = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val noiseReductionTurnedOff: SharedFlow<Unit> = _noiseReductionTurnedOff.asSharedFlow()
@@ -477,9 +481,11 @@ class BooksListViewModel @Inject constructor(
         persistProgress()
     }
 
-    fun removeBook(book: Book) {
+    fun removeBook(book: Book, deleteFiles: Boolean = false) {
         if (selectedBook.value?.id == book.id) selectBook(null, null)
-        viewModelScope.launch { hideBook(book.id) }
+        viewModelScope.launch {
+            if (hideBook(book.id, deleteFiles) is DataResult.Failure) _bookFilesNotDeleted.tryEmit(Unit)
+        }
     }
 
     fun markBookAsError(book: Book) {

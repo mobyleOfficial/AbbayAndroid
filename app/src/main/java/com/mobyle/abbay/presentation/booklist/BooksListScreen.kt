@@ -93,6 +93,7 @@ import com.mobyle.abbay.presentation.booklist.widgets.LibraryMenu
 import com.mobyle.abbay.presentation.booklist.widgets.LibraryTabEmptyState
 import com.mobyle.abbay.presentation.booklist.widgets.LocalLibriVoxDownloads
 import com.mobyle.abbay.presentation.booklist.widgets.ReconnectBanner
+import com.mobyle.abbay.presentation.booklist.widgets.RemoveBookDialog
 import com.mobyle.abbay.presentation.booklist.widgets.UpNextBanner
 import com.mobyle.abbay.presentation.bookmarks.BookmarkNoteDialog
 import com.mobyle.abbay.presentation.common.theme.AbbayColors
@@ -316,6 +317,11 @@ fun BooksListScreen(
 
     LaunchedEffect(Unit) { viewModel.playRequests.collect { book -> onBookClick(book) } }
 
+    val filesNotDeletedMessage = stringResource(R.string.delete_book_files_failed)
+    LaunchedEffect(Unit) {
+        viewModel.bookFilesNotDeleted.collect { bottomSheetState.snackbarHostState.showSnackbar(filesNotDeletedMessage) }
+    }
+
     val queueAddedMessage = stringResource(R.string.queue_added)
     val playsNextMessage = stringResource(R.string.queue_plays_next)
     LaunchedEffect(Unit) {
@@ -523,18 +529,18 @@ fun BooksListScreen(
                                     }
 
                                     if (showDeleteDialog.value) {
-                                        AbbayActionDialog(
+                                        val book = bookToDelete.value
+                                        RemoveBookDialog(
+                                            // A LibriVox book's downloads go with it anyway; an opened file was never added.
+                                            canDeleteFiles = book != null && !book.isExternal && book.id !in libriVoxDownloads,
                                             onDismiss = {
                                                 showDeleteDialog.value = false
                                                 bookToDelete.value = null
                                             },
-                                            title = stringResource(R.string.delete_book_dialog_title),
-                                            body = stringResource(R.string.delete_book_dialog_body),
-                                            actionButtonTitle = stringResource(R.string.delete),
-                                            onAction = {
-                                                bookToDelete.value?.let { book ->
-                                                    if (selectedBook?.id == book.id) viewModel.stopPlayer()
-                                                    viewModel.removeBook(book)
+                                            onRemove = { deleteFiles ->
+                                                book?.let {
+                                                    if (selectedBook?.id == it.id) viewModel.stopPlayer()
+                                                    viewModel.removeBook(it, deleteFiles)
                                                 }
                                                 showDeleteDialog.value = false
                                                 bookToDelete.value = null

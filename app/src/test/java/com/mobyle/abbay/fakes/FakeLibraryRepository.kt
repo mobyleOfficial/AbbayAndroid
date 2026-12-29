@@ -66,6 +66,12 @@ class FakeLibraryRepository(initialBooks: List<Book> = emptyList()) : LibraryRep
         books.value = books.value.filterNot { it.id == bookId }
     }
 
+    override suspend fun deleteBook(bookId: String): DataResult<Unit> {
+        calls += "deleteBook($bookId)"
+        books.value = books.value.filterNot { it.id == bookId }
+        return DataResult.Success(Unit)
+    }
+
     override suspend fun clearLibrary() {
         calls += "clearLibrary"
         books.value = emptyList()

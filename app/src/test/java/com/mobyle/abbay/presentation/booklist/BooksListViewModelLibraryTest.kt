@@ -190,6 +190,17 @@ class BooksListViewModelLibraryTest {
     }
 
     @Test
+    fun `removing a book with its files deletes it instead of hiding it`() {
+        val factory = factory()
+        val viewModel = factory.booksListViewModel()
+
+        viewModel.removeBook(newBook, deleteFiles = true)
+
+        assertTrue(factory.libraryRepository.calls.contains("deleteBook(101)"))
+        assertFalse(factory.libraryRepository.calls.contains("hideBook(101)"))
+    }
+
+    @Test
     fun `an empty library shows the empty state`() {
         val factory = ViewModelFactory()
         val viewModel = factory.booksListViewModel()
