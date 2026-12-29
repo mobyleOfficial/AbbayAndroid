@@ -216,6 +216,36 @@ class LibraryRepositoryImpl @Inject constructor(
         contentSource.deleteCover(libriVoxBook.sidecarId)
     }
 
+    override suspend fun deleteBook(bookId: String): DataResult<Unit> = withContext(ioDispatcher) {
+        val id = bookId.toLongOrNull() ?: return@withContext DataResult.Failure(DataError.UNREADABLE)
+        val book = dao.getBook(id) ?: return@withContext DataResult.Failure(DataError.UNREADABLE)
+        // A LibriVox book's files are the app's own, and hiding it already deletes them.
+        if (book.librivoxId != null) return@withContext DataResult.Success(hideBook(bookId))
+        val deleted = if (book.isSingleFile || ownsItsFolder(book)) {
+            contentSource.deleteDocument(book.folderUri)
+        } else {
+            deleteTracks(id)
+        }
+        if (deleted is DataResult.Failure) return@withContext deleted
+        if (book.rootId == null) contentSource.releasePersistablePermission(book.relativePath)
+        contentSource.deleteCover(book.sidecarId)
+        dao.deleteBooks(listOf(id))
+        DataResult.Success(Unit)
+    }
+
+    /** No other book, hidden ones included, lives in a folder below this book's own. */
+    private suspend fun ownsItsFolder(book: BookEntity): Boolean {
+        val rootId = book.rootId ?: return false
+        return dao.getBooksOfRoot(rootId).none { it.id != book.id && it.relativePath.startsWith("${book.relativePath}/") }
+    }
+
+    private suspend fun deleteTracks(bookId: Long): DataResult<Unit> {
+        dao.getTracks(bookId).forEach { track ->
+            contentSource.deleteDocument(track.documentUri).let { if (it is DataResult.Failure) return it }
+        }
+        return DataResult.Success(Unit)
+    }
+
     override suspend fun clearLibrary() = withContext(ioDispatcher) {
         val roots = dao.getRoots()
         libriVoxDownloads.cancelAll()

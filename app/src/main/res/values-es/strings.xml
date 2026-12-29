@@ -28,7 +28,9 @@
     <string name="add_file">Agregar Archivo</string>
     <string name="delete_content_description">Eliminar</string>
     <string name="delete_book_dialog_title">Eliminar Libro</string>
-    <string name="delete_book_dialog_body">¿Estás seguro de que quieres eliminar este libro?</string>
+    <string name="delete_book_dialog_body">¿Quitar este libro de tu biblioteca? Sus archivos se quedan en el dispositivo a menos que elijas eliminarlos también.</string>
+    <string name="delete_book_files">Eliminar también sus archivos del dispositivo</string>
+    <string name="delete_book_files_failed">No se pudieron eliminar los archivos del libro, así que sigue en tu biblioteca.</string>
     <string name="reload_books_dialog_title">Actualizar Libros</string>
     <string name="reload_books_dialog_body">Esto actualizará tu lista de libros. Los libros agregados individualmente no se verán afectados.</string>
     <string name="file_not_found_title">Archivo No Encontrado</string>

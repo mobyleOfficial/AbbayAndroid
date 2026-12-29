@@ -38,6 +38,9 @@ interface LibraryRepository {
 
     suspend fun hideBook(bookId: String)
 
+    /** Deletes the book's files from the device, then the book itself; on a failure the book stays as it was. */
+    suspend fun deleteBook(bookId: String): DataResult<Unit>
+
     suspend fun clearLibrary()
 
     suspend fun saveListeningState(bookId: String, trackIndex: Int, positionInTrackMs: Long, speed: Float, pausedAt: Long? = null)

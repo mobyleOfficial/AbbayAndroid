@@ -3,6 +3,7 @@ package com.mobyle.abbay.data.storage
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import com.mobyle.abbay.data.chapters.ByteSource
 import com.model.DataError
@@ -60,6 +61,10 @@ class DocumentContentDataSource @Inject constructor(@ApplicationContext private 
 
     fun deleteCover(fileName: String) {
         runCatching { File(File(context.filesDir, COVERS_DIRECTORY), fileName).delete() }
+    }
+
+    fun deleteDocument(documentUri: String): DataResult<Unit> = guarded {
+        check(DocumentsContract.deleteDocument(context.contentResolver, Uri.parse(documentUri)))
     }
 
     @Suppress("SwallowedException")
