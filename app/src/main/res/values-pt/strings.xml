@@ -640,6 +640,9 @@
     <string name="librivox_remove_download_title">Remover o download?</string>
     <string name="librivox_remove_download_body">Os capítulos baixados serão apagados. O livro continua na biblioteca e toca pela internet.</string>
     <string name="librivox_remove_download_confirm">Remover</string>
+    <string name="librivox_export">Exportar</string>
+    <string name="librivox_export_started">Exportando o livro para a pasta escolhida…</string>
+    <string name="librivox_export_failed">Não foi possível exportar o livro. Tente novamente.</string>
     <string name="librivox_listen_without_download">Ouvir sem baixar</string>
     <string name="librivox_streaming_only_badge">Só streaming</string>
     <string name="audiobookshelf_add_menu">Meu servidor Audiobookshelf</string>

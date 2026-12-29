@@ -26,6 +26,9 @@ interface LibriVoxRepository {
 
     suspend fun removeDownload(bookId: String)
 
+    /** Copies the downloaded book into a new folder inside [folderUri], in the background; the app keeps its own copy. */
+    suspend fun exportBook(bookId: String, folderUri: String): DataResult<Unit>
+
     suspend fun repairMissingFiles(bookId: String): Boolean
 
     fun networkStatus(): NetworkStatus

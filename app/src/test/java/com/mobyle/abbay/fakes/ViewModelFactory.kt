@@ -10,6 +10,7 @@ import com.usecase.ClearLibrary
 import com.usecase.ClearStatistics
 import com.usecase.CompleteLegacyFolderMigration
 import com.usecase.ExportBackup
+import com.usecase.ExportLibriVoxBook
 import com.usecase.GetAppLanguage
 import com.usecase.GetAppSettings
 import com.usecase.GetLastBook
@@ -82,6 +83,7 @@ class ViewModelFactory(
         getOpusEncoder = GetOpusEncoder(converterRepository),
         observeLibriVoxDownloads = ObserveLibriVoxDownloads(libriVoxRepository),
         repairLibriVoxBook = RepairLibriVoxBook(libriVoxRepository),
+        exportLibriVoxBook = ExportLibriVoxBook(libriVoxRepository),
     )
 
     fun settingsViewModel() = SettingsViewModel(

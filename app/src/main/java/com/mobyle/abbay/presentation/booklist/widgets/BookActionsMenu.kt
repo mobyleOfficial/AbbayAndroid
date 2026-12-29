@@ -32,6 +32,7 @@ fun BookActionsMenu(
         BookAction(R.string.book_action_edit_details, onDismiss) { onEditDetails(book) }
         BookAction(R.string.book_action_open_text, onDismiss) { extras.onOpenText(book) }
         BookAction(R.string.book_action_show_in_folder, onDismiss) { extras.onShowInFolder(book) }
+        if (extras.canExport(book)) BookAction(R.string.librivox_export, onDismiss) { extras.onExport(book) }
         BookAction(R.string.book_action_remove, onDismiss) { onRemove(book) }
     }
 }
@@ -40,6 +41,9 @@ class BookMenuExtras(
     val onQueue: (Book, playNext: Boolean) -> Unit = { _, _ -> },
     val onOpenText: (Book) -> Unit = {},
     val onShowInFolder: (Book) -> Unit = {},
+    /** Only a fully downloaded LibriVox or Audiobookshelf book can be exported: the app holds its files. */
+    val canExport: (Book) -> Boolean = { false },
+    val onExport: (Book) -> Unit = {},
 )
 
 @Composable

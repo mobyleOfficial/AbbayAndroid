@@ -14,6 +14,7 @@ class LibriVoxDownloadControl @Inject constructor(
     private val scheduler: LibriVoxDownloadScheduler,
     private val tracker: LibriVoxDownloadTracker,
     private val files: LibriVoxFiles,
+    private val exports: BookExportScheduler,
 ) {
     suspend fun start(bookId: Long, allowsCellular: Boolean) {
         dao.setLibriVoxDownload(bookId, LibriVoxDownloadMode.ACTIVE.name)
@@ -31,6 +32,7 @@ class LibriVoxDownloadControl @Inject constructor(
         val book = dao.getBook(bookId) ?: return
         dao.setLibriVoxDownload(bookId, LibriVoxDownloadMode.OFF.name)
         scheduler.cancel(bookId)
+        exports.cancel(bookId)
         tracker.clear(bookId)
         dao.resetTracksToRemote(bookId)
         book.librivoxId?.let(files::delete)

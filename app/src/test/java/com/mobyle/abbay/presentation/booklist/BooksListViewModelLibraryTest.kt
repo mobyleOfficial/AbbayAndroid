@@ -10,6 +10,9 @@ import com.mobyle.abbay.fakes.SampleBooks
 import com.mobyle.abbay.fakes.ViewModelFactory
 import com.mobyle.abbay.presentation.booklist.BooksListViewModel.BooksListUiState
 import com.model.BookState
+import com.model.ChapterDownload
+import com.model.ChapterDownloadStatus
+import com.model.LibriVoxDownload
 import com.model.MultipleBooks
 import com.settings.AppSettings
 import kotlinx.coroutines.Dispatchers
@@ -198,6 +201,20 @@ class BooksListViewModelLibraryTest {
 
         assertTrue(factory.libraryRepository.calls.contains("deleteBook(101)"))
         assertFalse(factory.libraryRepository.calls.contains("hideBook(101)"))
+    }
+
+    @Test
+    fun `only fully downloaded catalog books can be exported, to the folder the user picks`() {
+        val factory = factory()
+        val viewModel = factory.booksListViewModel()
+        factory.libriVoxRepository.downloads.value = mapOf(
+            "7" to LibriVoxDownload.of(listOf(ChapterDownload(ChapterDownloadStatus.DOWNLOADED, 1f)), listOf(1_000L)),
+            "8" to LibriVoxDownload.of(listOf(ChapterDownload(ChapterDownloadStatus.DOWNLOADING, 0.5f)), listOf(1_000L)),
+        )
+
+        assertEquals(setOf("7"), viewModel.exportableBookIds.value)
+        viewModel.exportBook("7", "content://tree/music")
+        assertEquals(listOf("7" to "content://tree/music"), factory.libriVoxRepository.exported)
     }
 
     @Test

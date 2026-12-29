@@ -16,6 +16,7 @@ class FakeLibriVoxRepository(
     var searchResult: DataResult<List<LibriVoxBook>> = DataResult.Success(emptyList()),
     var detailsFlow: Flow<DataResult<LibriVoxDetails>> = flowOf(DataResult.Failure(DataError.NETWORK)),
     var network: NetworkStatus = NetworkStatus(isOnline = true, isMetered = false),
+    var exportResult: DataResult<Unit> = DataResult.Success(Unit),
 ) : LibriVoxRepository {
     val libraryIds = MutableStateFlow<Map<String, String>>(emptyMap())
     val downloads = MutableStateFlow<Map<String, LibriVoxDownload>>(emptyMap())
@@ -25,6 +26,7 @@ class FakeLibriVoxRepository(
     val started = mutableListOf<Pair<String, Boolean>>()
     val paused = mutableListOf<String>()
     val removed = mutableListOf<String>()
+    val exported = mutableListOf<Pair<String, String>>()
     var popularCalls = 0
     var repairs = mutableSetOf<String>()
 
@@ -57,6 +59,11 @@ class FakeLibriVoxRepository(
 
     override suspend fun removeDownload(bookId: String) {
         removed += bookId
+    }
+
+    override suspend fun exportBook(bookId: String, folderUri: String): DataResult<Unit> {
+        exported += bookId to folderUri
+        return exportResult
     }
 
     override fun networkStatus(): NetworkStatus = network

@@ -8,6 +8,7 @@ import com.mobyle.abbay.presentation.librivox.CatalogSource
 import com.model.AudiobookshelfAccount
 import com.model.LibriVoxBook
 import com.usecase.AddAudiobookshelfBook
+import com.usecase.ExportLibriVoxBook
 import com.usecase.GetAudiobookshelfCoverUrl
 import com.usecase.GetNetworkStatus
 import com.usecase.ObserveAudiobookshelfAccount
@@ -34,6 +35,7 @@ class AudiobookshelfBookViewModel @Inject constructor(
     startLibriVoxDownload: StartLibriVoxDownload,
     pauseLibriVoxDownload: PauseLibriVoxDownload,
     removeLibriVoxDownload: RemoveLibriVoxDownload,
+    exportLibriVoxBook: ExportLibriVoxBook,
     getNetworkStatus: GetNetworkStatus,
     observeAudiobookshelfLibrary: ObserveAudiobookshelfLibrary,
     observeLibriVoxDownloads: ObserveLibriVoxDownloads,
@@ -55,6 +57,7 @@ class AudiobookshelfBookViewModel @Inject constructor(
         start = startLibriVoxDownload,
         pause = pauseLibriVoxDownload,
         remove = removeLibriVoxDownload,
+        export = exportLibriVoxBook,
         getNetworkStatus = getNetworkStatus,
     ),
 ) {

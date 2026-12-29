@@ -42,6 +42,7 @@ class LibriVoxRepositoryImpl @Inject constructor(
     private val tracker: LibriVoxDownloadTracker,
     private val control: LibriVoxDownloadControl,
     private val contentSource: DocumentContentDataSource,
+    private val exports: BookExportScheduler,
 ) : LibriVoxRepository {
     override suspend fun popular(): DataResult<List<LibriVoxBook>> = guarded { catalog.popular() }
 
@@ -113,6 +114,17 @@ class LibriVoxRepositoryImpl @Inject constructor(
 
     override suspend fun removeDownload(bookId: String) {
         bookId.toLongOrNull()?.let { control.remove(it) }
+    }
+
+    override suspend fun exportBook(bookId: String, folderUri: String): DataResult<Unit> = withContext(Dispatchers.IO) {
+        val details = bookId.toLongOrNull()?.let { dao.getBookWithDetails(it) }
+        val isDownloaded = details?.book?.librivoxId != null && details.tracks.all { LibriVoxFiles.isLocal(it.documentUri) }
+        if (details == null || !isDownloaded) return@withContext DataResult.Failure(DataError.UNREADABLE)
+        // The export runs in the background, so it holds on to the folder until the last export into it ends.
+        val permission = contentSource.takePersistablePermission(folderUri)
+        if (permission is DataResult.Failure) return@withContext permission
+        exports.enqueue(details.book.id, folderUri)
+        DataResult.Success(Unit)
     }
 
     override fun networkStatus(): NetworkStatus {

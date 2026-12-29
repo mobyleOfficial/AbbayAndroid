@@ -3,6 +3,7 @@ package com.mobyle.abbay.presentation.librivox
 import androidx.lifecycle.SavedStateHandle
 import com.model.LibriVoxBook
 import com.usecase.AddLibriVoxBook
+import com.usecase.ExportLibriVoxBook
 import com.usecase.GetNetworkStatus
 import com.usecase.ObserveLibriVoxDetails
 import com.usecase.ObserveLibriVoxDownloads
@@ -21,6 +22,7 @@ class LibriVoxBookViewModel @Inject constructor(
     startLibriVoxDownload: StartLibriVoxDownload,
     pauseLibriVoxDownload: PauseLibriVoxDownload,
     removeLibriVoxDownload: RemoveLibriVoxDownload,
+    exportLibriVoxBook: ExportLibriVoxBook,
     getNetworkStatus: GetNetworkStatus,
     observeLibriVoxLibrary: ObserveLibriVoxLibrary,
     observeLibriVoxDownloads: ObserveLibriVoxDownloads,
@@ -42,6 +44,7 @@ class LibriVoxBookViewModel @Inject constructor(
         start = startLibriVoxDownload,
         pause = pauseLibriVoxDownload,
         remove = removeLibriVoxDownload,
+        export = exportLibriVoxBook,
         getNetworkStatus = getNetworkStatus,
     ),
 ) {
