@@ -14,4 +14,8 @@
     </plurals>
     <string name="librivox_notification_pause">Pause</string>
     <string name="librivox_notification_cancel">Cancel</string>
+    <string name="book_export_channel">Audiobook exports</string>
+    <string name="book_export_notification_title">Exporting %1$s</string>
+    <string name="book_export_done">Exported %1$s</string>
+    <string name="book_export_failed">Couldn’t export %1$s</string>
 </resources>

@@ -7,6 +7,7 @@ import com.model.DataResult
 import com.model.LibriVoxBook
 import com.model.LibriVoxDetails
 import com.model.LibriVoxDownload
+import com.usecase.ExportLibriVoxBook
 import com.usecase.GetNetworkStatus
 import com.usecase.PauseLibriVoxDownload
 import com.usecase.RemoveLibriVoxDownload
@@ -54,6 +55,7 @@ class CatalogDownloads(
     val start: StartLibriVoxDownload,
     val pause: PauseLibriVoxDownload,
     val remove: RemoveLibriVoxDownload,
+    val export: ExportLibriVoxBook,
     val getNetworkStatus: GetNetworkStatus,
 )
 
@@ -83,6 +85,11 @@ abstract class CatalogBookViewModel(private val source: CatalogSource, private v
 
     private val addFailures = Channel<Unit>(Channel.CONFLATED)
     val addFailed: Flow<Unit> = addFailures.receiveAsFlow()
+
+    private val exportResults = Channel<Boolean>(Channel.CONFLATED)
+
+    /** Whether an export asked for has started; it then goes on in the background. */
+    val exportStarted: Flow<Boolean> = exportResults.receiveAsFlow()
 
     private val listenRequests = Channel<String>(Channel.CONFLATED)
     val listen: Flow<String> = listenRequests.receiveAsFlow()
@@ -169,6 +176,11 @@ abstract class CatalogBookViewModel(private val source: CatalogSource, private v
     fun removeDownload() {
         val bookId = libraryBookId.value ?: return
         viewModelScope.launch { downloads.remove(bookId) }
+    }
+
+    fun exportBook(folderUri: String) {
+        val bookId = libraryBookId.value ?: return
+        viewModelScope.launch { exportResults.trySend(downloads.export(bookId, folderUri) is DataResult.Success) }
     }
 
     private fun start(book: LibriVoxBook, allowsCellular: Boolean) {

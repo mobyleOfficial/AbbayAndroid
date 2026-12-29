@@ -14,6 +14,7 @@ import com.mobyle.abbay.data.library.BookMetadataEnricher
 import com.mobyle.abbay.data.library.BookProjection
 import com.mobyle.abbay.data.library.MissingBookRetention
 import com.mobyle.abbay.data.library.ScannedBookWriter
+import com.mobyle.abbay.data.librivox.BookExportScheduler
 import com.mobyle.abbay.data.librivox.LibriVoxDownloadControl
 import com.mobyle.abbay.data.librivox.LibriVoxDownloadScheduler
 import com.mobyle.abbay.data.librivox.LibriVoxDownloadTracker
@@ -86,6 +87,7 @@ class LibraryRepositoryImpl @Inject constructor(
     private val effectDefaults: EffectDefaults,
     private val libriVoxFiles: LibriVoxFiles,
     private val libriVoxDownloads: LibriVoxDownloadScheduler,
+    private val libriVoxExports: BookExportScheduler,
     private val libriVoxTracker: LibriVoxDownloadTracker,
     private val libriVoxControl: LibriVoxDownloadControl,
 ) : LibraryRepository {
@@ -210,6 +212,7 @@ class LibraryRepositoryImpl @Inject constructor(
             return@withContext
         }
         libriVoxDownloads.cancel(id)
+        libriVoxExports.cancel(id)
         libriVoxTracker.clear(id)
         dao.deleteBooks(listOf(id))
         libriVoxBook.librivoxId?.let(libriVoxFiles::delete)
@@ -249,6 +252,7 @@ class LibraryRepositoryImpl @Inject constructor(
     override suspend fun clearLibrary() = withContext(ioDispatcher) {
         val roots = dao.getRoots()
         libriVoxDownloads.cancelAll()
+        libriVoxExports.cancelAll()
         libriVoxTracker.clearAll()
         dao.getAllBooks().forEach { contentSource.deleteCover(it.sidecarId) }
         dao.getSingleFileBooks().forEach { contentSource.releasePersistablePermission(it.relativePath) }

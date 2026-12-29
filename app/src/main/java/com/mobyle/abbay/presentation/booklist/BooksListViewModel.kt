@@ -27,6 +27,7 @@ import com.usecase.AddLibraryRoot
 import com.usecase.AddSingleFileBook
 import com.usecase.AddToQueue
 import com.usecase.CompleteLegacyFolderMigration
+import com.usecase.ExportLibriVoxBook
 import com.usecase.GetAppSettings
 import com.usecase.GetLastBook
 import com.usecase.GetOpusEncoder
@@ -102,6 +103,7 @@ class BooksListViewModel @Inject constructor(
     private val getOpusEncoder: GetOpusEncoder,
     observeLibriVoxDownloads: ObserveLibriVoxDownloads,
     private val repairLibriVoxBook: RepairLibriVoxBook,
+    private val exportLibriVoxBook: ExportLibriVoxBook,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow<BooksListUiState>(BooksListUiState.Loading)
     val uiState: StateFlow<BooksListUiState> get() = _uiState
@@ -139,6 +141,11 @@ class BooksListViewModel @Inject constructor(
     private val _bookFilesNotDeleted = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val bookFilesNotDeleted: SharedFlow<Unit> = _bookFilesNotDeleted.asSharedFlow()
 
+    private val _exportStarted = MutableSharedFlow<Boolean>(extraBufferCapacity = 1)
+
+    /** Whether an export asked for has started; it then goes on in the background. */
+    val exportStarted: SharedFlow<Boolean> = _exportStarted.asSharedFlow()
+
     private val _noiseReductionTurnedOff = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val noiseReductionTurnedOff: SharedFlow<Unit> = _noiseReductionTurnedOff.asSharedFlow()
 
@@ -175,9 +182,16 @@ class BooksListViewModel @Inject constructor(
     private val scanStatus: StateFlow<ScanStatus> = observeScanStatus()
         .stateIn(viewModelScope, SharingStarted.Eagerly, ScanStatus())
 
-    val libriVoxDownloads: StateFlow<Map<String, LibriVoxDownload>> = observeLibriVoxDownloads()
+    private val allLibriVoxDownloads = observeLibriVoxDownloads()
+
+    val libriVoxDownloads: StateFlow<Map<String, LibriVoxDownload>> = allLibriVoxDownloads
         .map { downloads -> downloads.filterValues { !it.isComplete } }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+
+    /** The fully downloaded LibriVox and Audiobookshelf books: the app holds their files, so they can be exported. */
+    val exportableBookIds: StateFlow<Set<String>> = allLibriVoxDownloads
+        .map { downloads -> downloads.filterValues { it.isComplete }.keys }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
 
     val hasSelectedFolder: StateFlow<Boolean> = roots.map { it.isNotEmpty() }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
@@ -486,6 +500,10 @@ class BooksListViewModel @Inject constructor(
         viewModelScope.launch {
             if (hideBook(book.id, deleteFiles) is DataResult.Failure) _bookFilesNotDeleted.tryEmit(Unit)
         }
+    }
+
+    fun exportBook(bookId: String, folderUri: String) {
+        viewModelScope.launch { _exportStarted.tryEmit(exportLibriVoxBook(bookId, folderUri) is DataResult.Success) }
     }
 
     fun markBookAsError(book: Book) {

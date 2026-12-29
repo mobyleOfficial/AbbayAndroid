@@ -13,6 +13,7 @@ import com.model.LibriVoxDownload
 import com.model.LibriVoxSection
 import com.model.NetworkStatus
 import com.usecase.AddLibriVoxBook
+import com.usecase.ExportLibriVoxBook
 import com.usecase.GetNetworkStatus
 import com.usecase.ObserveLibriVoxDetails
 import com.usecase.ObserveLibriVoxDownloads
@@ -80,6 +81,7 @@ class LibriVoxBookViewModelTest {
         startLibriVoxDownload = StartLibriVoxDownload(repository),
         pauseLibriVoxDownload = PauseLibriVoxDownload(repository),
         removeLibriVoxDownload = RemoveLibriVoxDownload(repository),
+        exportLibriVoxBook = ExportLibriVoxBook(repository),
         getNetworkStatus = GetNetworkStatus(repository),
         observeLibriVoxLibrary = ObserveLibriVoxLibrary(repository),
         observeLibriVoxDownloads = ObserveLibriVoxDownloads(repository),
@@ -180,6 +182,31 @@ class LibriVoxBookViewModelTest {
         assertEquals(listOf("7"), repository.paused)
         assertEquals(listOf("7" to true), repository.started)
         assertEquals(listOf("7"), repository.removed)
+    }
+
+    @Test
+    fun `exporting a book in the library sends it to the chosen folder and says whether it started`() = runTest {
+        val repository = FakeLibriVoxRepository(detailsFlow = flowOf(DataResult.Success(LibriVoxDetails(final, isAwaitingTitles = false))))
+        repository.libraryIds.value = mapOf("alice" to "7")
+        val viewModel = viewModel(repository)
+
+        viewModel.exportBook("content://tree/music")
+        assertEquals(true, viewModel.exportStarted.first())
+        repository.exportResult = DataResult.Failure(DataError.UNREADABLE)
+        viewModel.exportBook("content://tree/music")
+        assertEquals(false, viewModel.exportStarted.first())
+
+        assertEquals(listOf("7" to "content://tree/music", "7" to "content://tree/music"), repository.exported)
+    }
+
+    @Test
+    fun `a book outside the library can't be exported`() {
+        val repository = FakeLibriVoxRepository(detailsFlow = flowOf(DataResult.Success(LibriVoxDetails(final, isAwaitingTitles = false))))
+        val viewModel = viewModel(repository)
+
+        viewModel.exportBook("content://tree/music")
+
+        assertEquals(emptyList<Pair<String, String>>(), repository.exported)
     }
 
     private fun MutableSharedFlow<DataResult<LibriVoxDetails>?>.takeWhileNotNull() = transformWhile { result ->

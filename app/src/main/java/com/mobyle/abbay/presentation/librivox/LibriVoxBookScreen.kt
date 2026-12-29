@@ -1,6 +1,8 @@
 package com.mobyle.abbay.presentation.librivox
 
 import android.text.format.Formatter
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -20,10 +22,12 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.SnackbarHostState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CloudDownload
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Podcasts
+import androidx.compose.material.icons.outlined.SaveAlt
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.rememberScaffoldState
 import androidx.compose.material3.CircularProgressIndicator
@@ -102,6 +106,7 @@ fun CatalogBookScreen(
     val addFailedMessage = stringResource(R.string.librivox_add_failed)
     LaunchedEffect(Unit) { viewModel.addFailed.collect { scaffoldState.snackbarHostState.showSnackbar(addFailedMessage) } }
     LaunchedEffect(Unit) { viewModel.listen.collect(onListen) }
+    val pickExportFolder = rememberExportFolderPicker(viewModel, scaffoldState.snackbarHostState)
 
     val action = PrimaryAction(
         libraryBookId = libraryBookId,
@@ -119,7 +124,11 @@ fun CatalogBookScreen(
         actions = {
             if (isActionScrolledAway && action.isEnabled) CompactActionButton(action)
             download?.takeIf { it.isInProgress || it.hasDownloadedChapters }?.let { current ->
-                DownloadMenu(isComplete = current.isComplete, onRemove = { isConfirmingRemoval = true })
+                DownloadMenu(
+                    isComplete = current.isComplete,
+                    onExport = pickExportFolder,
+                    onRemove = { isConfirmingRemoval = true },
+                )
             }
         },
     ) {
@@ -139,6 +148,20 @@ fun CatalogBookScreen(
             },
         )
     }
+}
+
+/** Asks for a folder to export the book into, and says whether the export started. */
+@Composable
+private fun rememberExportFolderPicker(viewModel: CatalogBookViewModel, snackbarHostState: SnackbarHostState): () -> Unit {
+    val startedMessage = stringResource(R.string.librivox_export_started)
+    val failedMessage = stringResource(R.string.librivox_export_failed)
+    LaunchedEffect(Unit) {
+        viewModel.exportStarted.collect { started -> snackbarHostState.showSnackbar(if (started) startedMessage else failedMessage) }
+    }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { folder ->
+        folder?.let { viewModel.exportBook(it.toString()) }
+    }
+    return { picker.launch(null) }
 }
 
 @Composable
@@ -268,12 +291,22 @@ private fun StreamButton(action: PrimaryAction) {
 }
 
 @Composable
-private fun DownloadMenu(isComplete: Boolean, onRemove: () -> Unit) {
+private fun DownloadMenu(isComplete: Boolean, onExport: () -> Unit, onRemove: () -> Unit) {
     var isExpanded by remember { mutableStateOf(false) }
     IconButton(onClick = { isExpanded = true }) {
         Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.librivox_more_options), tint = AbbayColors.content)
     }
     AbbayDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
+        if (isComplete) {
+            AbbayMenuItem(
+                text = stringResource(R.string.librivox_export),
+                leadingIcon = Icons.Outlined.SaveAlt,
+                onClick = {
+                    isExpanded = false
+                    onExport()
+                },
+            )
+        }
         AbbayMenuItem(
             text = stringResource(if (isComplete) R.string.librivox_remove_download else R.string.librivox_cancel_download),
             leadingIcon = Icons.Outlined.Delete,

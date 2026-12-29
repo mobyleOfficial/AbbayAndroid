@@ -56,6 +56,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -146,6 +147,7 @@ fun BooksListScreen(
     val hasSelectedFolder by viewModel.hasSelectedFolder.collectAsState()
     val isRefreshing by viewModel.isRefreshing.collectAsState()
     val libriVoxDownloads by viewModel.libriVoxDownloads.collectAsState()
+    val exportableBookIds by viewModel.exportableBookIds.collectAsState()
     val hasBookEnded by viewModel.showBookEndedDialog.collectAsState()
     val isScreenLocked by viewModel.isScreenLocked.collectAsState()
     val shouldOpenPlayerInStartup by viewModel.shouldOpenPlayerInStartup.collectAsState()
@@ -320,6 +322,20 @@ fun BooksListScreen(
     val filesNotDeletedMessage = stringResource(R.string.delete_book_files_failed)
     LaunchedEffect(Unit) {
         viewModel.bookFilesNotDeleted.collect { bottomSheetState.snackbarHostState.showSnackbar(filesNotDeletedMessage) }
+    }
+
+    val exportStartedMessage = stringResource(R.string.librivox_export_started)
+    val exportFailedMessage = stringResource(R.string.librivox_export_failed)
+    LaunchedEffect(Unit) {
+        viewModel.exportStarted.collect { started ->
+            bottomSheetState.snackbarHostState.showSnackbar(if (started) exportStartedMessage else exportFailedMessage)
+        }
+    }
+    var bookToExport by rememberSaveable { mutableStateOf<String?>(null) }
+    val exportFolderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { folder ->
+        val bookId = bookToExport
+        bookToExport = null
+        if (folder != null && bookId != null) viewModel.exportBook(bookId, folder.toString())
     }
 
     val queueAddedMessage = stringResource(R.string.queue_added)
@@ -524,6 +540,11 @@ fun BooksListScreen(
                                                 onQueue = { book, playNext -> viewModel.queue(book, playNext) },
                                                 onOpenText = { book -> player.documentsViewModel.show(book.id) },
                                                 onShowInFolder = { book -> navigateTo.folders(FolderTree.locationOf(book)) },
+                                                canExport = { book -> book.id in exportableBookIds },
+                                                onExport = { book ->
+                                                    bookToExport = book.id
+                                                    exportFolderPicker.launch(null)
+                                                },
                                             ),
                                         )
                                     }
